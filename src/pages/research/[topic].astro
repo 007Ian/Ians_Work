@@ -170,15 +170,17 @@ const title = tidy(data.topic_title ?? humanize(data.topic));
       </header>
 
       <!-- STATUS NOTE (required by contract) -->
-      <div role="note" class="mb-14 sm:mb-20 flex gap-4 rounded-2xl border border-amber-200/80 bg-amber-50/80 p-5 sm:p-6 backdrop-blur-xl shadow-sm">
-        <svg class="h-6 w-6 shrink-0 text-amber-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-        </svg>
+      <div role="note" class="mb-14 sm:mb-20 flex gap-4 sm:gap-5 rounded-2xl border-2 border-l-8 border-amber-400 bg-amber-50 p-5 sm:p-6 shadow-[0_8px_24px_rgba(245,158,11,0.18)]">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white shadow-sm">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+          </svg>
+        </span>
         <div>
-          <div class="text-xs font-bold uppercase tracking-widest text-amber-800 font-mono mb-1">
+          <div class="text-base sm:text-lg font-extrabold uppercase tracking-wider text-amber-900 mb-1">
             {data.status === 'proof_of_concept' ? 'Proof of concept' : humanize(data.status ?? 'Status')}
           </div>
-          <p class="text-sm sm:text-base text-amber-950/90 leading-relaxed">
+          <p class="text-sm sm:text-base font-medium text-amber-950 leading-relaxed">
             {data.status_note ?? 'Results are preliminary.'}
           </p>
         </div>
