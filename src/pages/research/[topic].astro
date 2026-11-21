@@ -1,0 +1,580 @@
+---
+/**
+ * Living meta-analysis page. Renders one pipeline `web_summary` JSON
+ * (src/data/research/<topic>.json) per WEBSITE_DATA_CONTRACT.md, schema_version 1.
+ *
+ * Contract rules honoured here:
+ *  - Numbers are displayed as given (rounded only); nothing is recomputed.
+ *  - status_note and stats_generated_at are always shown.
+ *  - Any field may be null -> "—" or the element is hidden.
+ *  - Unknown fields are ignored.
+ */
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  const modules = import.meta.glob('../../data/research/*.json', { eager: true });
+  return Object.values(modules)
+    .map((m: any) => m.default ?? m)
+    .filter((d: any) => d && d.schema_version === 1 && d.topic)
+    .map((data: any) => ({ params: { topic: data.topic }, props: { data } }));
+}
+
+const { data } = Astro.props as { data: any };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// ---------- formatting helpers (display only; never recompute) ----------
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const DASH = '—';
+
+/** APA-style correlation: no leading zero, true minus sign. */
+const fmtR = (v: unknown, digits = 2) => {
+  if (!isNum(v)) return DASH;
+  const s = Math.abs(v).toFixed(digits).replace(/^0(?=\.)/, '');
+  return (v < 0 && Number(s) !== 0 ? '−' : '') + s;
+};
+const fmtP = (v: unknown) => {
+  if (!isNum(v)) return DASH;
+  if (v < 0.001) return '< .001';
+  return '= ' + v.toFixed(3).replace(/^0(?=\.)/, '');
+};
+const fmtInt = (v: unknown) => (isNum(v) ? Math.round(v).toLocaleString('en-US') : DASH);
+const fmtNum = (v: unknown, digits = 2) => (isNum(v) ? v.toFixed(digits) : DASH);
+const fmtCI = (lo: unknown, hi: unknown) =>
+  isNum(lo) && isNum(hi) ? `[${fmtR(lo)}, ${fmtR(hi)}]` : DASH;
+const fmtDate = (iso: unknown) => {
+  if (typeof iso !== 'string') return DASH;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? DASH
+    : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
+const humanize = (id: unknown) =>
+  typeof id === 'string' && id ? id.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : DASH;
+/** Fix acronym casing in pipeline labels ("Ai system type" -> "AI system type"). */
+const tidy = (label: unknown) =>
+  typeof label === 'string' ? label.replace(/\bai\b/gi, 'AI').replace(/\bllm\b/gi, 'LLM') : DASH;
+
+// ---------- data ----------
+const totals = data.totals ?? {};
+const analyses: any[] = Array.isArray(data.analyses) ? data.analyses : [];
+const studies: any[] = Array.isArray(data.studies) ? data.studies : [];
+const designs: any[] = Array.isArray(data.designs) ? data.designs : [];
+const warnings: string[] = Array.isArray(data.warnings) ? data.warnings.filter((w: unknown) => typeof w === 'string') : [];
+const methods = data.methods && typeof data.methods === 'object' ? data.methods : {};
+
+const pooled = analyses.filter((a) => a?.pooled && a.random_effects && isNum(a.random_effects.estimate_r));
+const unpooled = analyses.filter((a) => !pooled.includes(a));
+
+// Label lookups for ids used in studies[] (taken from labels already in the file).
+const varLabels = new Map<string, string>();
+for (const a of analyses) {
+  if (a?.predictor) varLabels.set(a.predictor, tidy(a.predictor_label ?? humanize(a.predictor)));
+  if (a?.outcome) varLabels.set(a.outcome, tidy(a.outcome_label ?? humanize(a.outcome)));
+}
+const designLabels = new Map<string, string>(designs.map((d) => [d.design, d.label ?? humanize(d.design)]));
+const topologyLabels = new Map<string, string>();
+for (const a of analyses)
+  for (const m of a?.moderators ?? [])
+    if (m?.moderator === 'topology') for (const l of m.levels ?? []) topologyLabels.set(l.level, tidy(l.label));
+const lookup = (map: Map<string, string>, id: string) => map.get(id) ?? humanize(id);
+
+// ---------- forest plot scale ----------
+const bounds = pooled.flatMap((a) => {
+  const re = a.random_effects;
+  return [re.ci_lower, re.ci_upper, re.pi_lower, re.pi_upper, re.estimate_r].filter(isNum);
+});
+const domLo = Math.max(-1, Math.min(0, Math.floor(Math.min(...bounds, 0) * 5) / 5));
+const domHi = Math.min(1, Math.max(0, Math.ceil(Math.max(...bounds, 0) * 5) / 5));
+const pos = (v: number) => ((Math.max(domLo, Math.min(domHi, v)) - domLo) / (domHi - domLo)) * 100;
+const ticks: number[] = [];
+for (let t = Math.round(domLo * 10); t <= Math.round(domHi * 10); t += 2) ticks.push(t / 10);
+const maxN = Math.max(...pooled.map((a) => (isNum(a.total_n) ? a.total_n : 0)), 1);
+const markerSize = (n: unknown) => (isNum(n) ? 8 + 10 * Math.sqrt(n / maxN) : 8);
+
+const ciLevel = (re: any) => (isNum(re?.ci_level) ? re.ci_level : 95);
+const piLevel = (re: any) => (isNum(re?.pi_level) ? re.pi_level : 95);
+
+// ---------- headline tiles ----------
+const tiles = [
+  { label: 'Papers screened', value: totals.papers_screened, sub: isNum(totals.papers_ineligible) ? `${fmtInt(totals.papers_ineligible)} excluded` : null },
+  { label: 'Studies coded', value: totals.studies_coded, sub: isNum(totals.samples_coded) ? `${fmtInt(totals.samples_coded)} independent samples` : null },
+  { label: 'Participants', value: totals.participants_coded, sub: 'across coded samples' },
+  { label: 'Effects pooled', value: totals.effects_pooled, sub: isNum(totals.effects_coded) ? `of ${fmtInt(totals.effects_coded)} coded` : null },
+  { label: 'Quote-verified effects', value: totals.effects_quote_verified, sub: 'numbers matched verbatim text' },
+  { label: 'Relationships pooled', value: totals.analyses_pooled, sub: isNum(totals.analyses) ? `of ${fmtInt(totals.analyses)} examined` : null },
+];
+
+const maxDesign = Math.max(...designs.map((d) => (isNum(d.samples) ? d.samples : 0)), 1);
+
+const methodNames: Record<string, string> = {
+  dependence: 'Dependent effects',
+  effect_size_conversion: 'Effect-size conversion',
+  direction: 'Direction of effects',
+  d_to_r: 'Converting d to r',
+  intervals: 'Intervals',
+};
+const methodEntries = Object.entries(methods).filter(([, v]) => typeof v === 'string') as [string, string][];
+const minimumK = methods.minimum_k && typeof methods.minimum_k === 'object' ? Object.entries(methods.minimum_k).filter(([, v]) => isNum(v)) : [];
+const minKNames: Record<string, string> = {
+  bare_bones: 'Bare-bones estimate',
+  pooling: 'Random-effects pooling',
+  publication_bias: 'Publication-bias tests',
+  per_moderator_level: 'Per moderator level',
+};
+
+const authorLine = (s: any) => {
+  const raw = typeof s.authors === 'string' ? s.authors : null;
+  const list = raw ? raw.split(';').map((x: string) => x.trim()).filter(Boolean) : [];
+  const first = (s.first_author ?? list[0] ?? '').split(',')[0].trim();
+  if (!first) return null;
+  return list.length > 2 ? `${first} et al.` : list.length === 2 ? `${first} & ${list[1].split(',')[0].trim()}` : first;
+};
+
+const title = tidy(data.topic_title ?? humanize(data.topic));
+---
+
+<Layout
+  title={`${title} | Living Meta-Analysis — New Leaf Analytics`}
+  description={`Automated, continuously updated meta-analysis: ${title}. ${fmtInt(totals.studies_coded)} studies coded, ${fmtInt(totals.analyses_pooled)} relationships pooled in R (metafor / psychmeta).`}
+>
+  <div class="py-16 sm:py-24 lg:py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+
+      <!-- BREADCRUMB -->
+      <nav class="flex items-center gap-2 text-sm text-slate-500 mb-8">
+        <a href={`${base}/research`} class="hover:text-emerald-700 transition-colors">Research</a>
+        <span>/</span>
+        <span class="text-slate-800 font-medium truncate">{humanize(data.topic)}</span>
+      </nav>
+
+      <!-- HEADER -->
+      <header class="max-w-4xl mb-10">
+        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200/80 px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-widest text-emerald-800 shadow-sm mb-6">
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+          </span>
+          Living Meta-Analysis
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-950 font-sans leading-tight text-balance">
+          {title}
+        </h1>
+        <p class="mt-6 text-lg sm:text-xl text-slate-600 leading-relaxed">
+          An automated pipeline finds, screens and codes the empirical literature, then pools every
+          predictor–outcome relationship with random-effects models in R.
+          Effects are Pearson&nbsp;<em>r</em>: positive values mean more of the predictor goes with more of the outcome.
+        </p>
+        <p class="mt-6 text-sm text-slate-500 font-mono">
+          Last updated <strong class="text-slate-800 font-semibold">{fmtDate(data.stats_generated_at)}</strong>
+        </p>
+      </header>
+
+      <!-- STATUS NOTE (required by contract) -->
+      <div role="note" class="mb-14 sm:mb-20 flex gap-4 rounded-2xl border border-amber-200/80 bg-amber-50/80 p-5 sm:p-6 backdrop-blur-xl shadow-sm">
+        <svg class="h-6 w-6 shrink-0 text-amber-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+        </svg>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-amber-800 font-mono mb-1">
+            {data.status === 'proof_of_concept' ? 'Proof of concept' : humanize(data.status ?? 'Status')}
+          </div>
+          <p class="text-sm sm:text-base text-amber-950/90 leading-relaxed">
+            {data.status_note ?? 'Results are preliminary.'}
+          </p>
+        </div>
+      </div>
+
+      <!-- HEADLINE TILES -->
+      <section class="mb-20 sm:mb-28" aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading" class="sr-only">Evidence base</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {tiles.map((t) => (
+            <div class="rounded-2xl border border-white/70 bg-white/55 p-5 sm:p-7 backdrop-blur-xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)]">
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-700 font-mono">{t.label}</div>
+              <div class="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 tabular-nums">{fmtInt(t.value)}</div>
+              {t.sub && <div class="mt-1 text-xs sm:text-sm text-slate-500">{t.sub}</div>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- FOREST PLOT -->
+      {pooled.length > 0 && (
+        <section class="mb-20 sm:mb-28" aria-labelledby="forest-heading">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Pooled results</div>
+          <h2 id="forest-heading" class="text-3xl sm:text-4xl font-extrabold text-slate-950 font-sans tracking-tight">
+            What the evidence says so far
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+            Each row is one relationship pooled from at least three independent samples. The dot is the
+            random-effects estimate (sized by total N), the solid bar its {ciLevel(pooled[0].random_effects)}% confidence interval, and the
+            faint bar the {piLevel(pooled[0].random_effects)}% prediction interval — the range a new study would likely fall in.
+            Select a row for heterogeneity, bias checks and moderators.
+          </p>
+
+          <div class="mt-8 rounded-3xl border border-white/70 bg-white/60 p-4 sm:p-8 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.95)]">
+            <!-- column headers -->
+            <div class="hidden md:grid md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_10rem] gap-6 pb-3 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono">
+              <span>Predictor → Outcome</span>
+              <span class="text-center">Effect size (r)</span>
+              <span class="text-right">r [{ciLevel(pooled[0].random_effects)}% CI]</span>
+            </div>
+
+            <div class="divide-y divide-slate-200/60">
+              {pooled.map((a) => {
+                const re = a.random_effects;
+                const hasCI = isNum(re.ci_lower) && isNum(re.ci_upper);
+                const hasPI = isNum(re.pi_lower) && isNum(re.pi_upper);
+                const size = markerSize(a.total_n);
+                const het = a.heterogeneity;
+                const pb = a.publication_bias;
+                const bb = a.bare_bones;
+                const cor = a.corrected;
+                const mods: any[] = Array.isArray(a.moderators) ? a.moderators : [];
+                const aw: string[] = Array.isArray(a.warnings) ? a.warnings : [];
+                return (
+                  <details class="group" id={a.id}>
+                    <summary class="list-none cursor-pointer grid grid-cols-1 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_10rem] gap-x-6 gap-y-2 py-4 md:py-3 items-center rounded-xl -mx-2 px-2 hover:bg-white/60 transition-colors [&::-webkit-details-marker]:hidden">
+                      <div class="min-w-0 flex items-start gap-2">
+                        <svg class="h-4 w-4 mt-0.5 shrink-0 text-emerald-600 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7" /></svg>
+                        <div class="min-w-0">
+                          <div class="text-sm font-semibold text-slate-950 leading-snug">
+                            {tidy(a.predictor_label)} <span class="text-emerald-600">→</span> {tidy(a.outcome_label)}
+                          </div>
+                          <div class="text-xs text-slate-500 font-mono mt-0.5">k = {fmtInt(a.k_samples)} · N = {fmtInt(a.total_n)}</div>
+                        </div>
+                      </div>
+
+                      <div class="relative h-7" aria-hidden="true">
+                        {ticks.map((t) => (
+                          <span class={`absolute inset-y-0 w-px ${t === 0 ? 'bg-slate-400' : 'bg-slate-200/80'}`} style={`left:${pos(t)}%`}></span>
+                        ))}
+                        {hasPI && (
+                          <span class="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-emerald-300/45" style={`left:${pos(re.pi_lower)}%;width:${pos(re.pi_upper) - pos(re.pi_lower)}%`}></span>
+                        )}
+                        {hasCI && (
+                          <span class="absolute top-1/2 -translate-y-1/2 h-1 rounded-full bg-emerald-700" style={`left:${pos(re.ci_lower)}%;width:${pos(re.ci_upper) - pos(re.ci_lower)}%`}></span>
+                        )}
+                        <span class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-600 ring-2 ring-white shadow-glow-sm" style={`left:${pos(re.estimate_r)}%;width:${size}px;height:${size}px`}></span>
+                      </div>
+
+                      <div class="text-sm font-mono tabular-nums text-slate-800 md:text-right">
+                        <span class="font-bold text-slate-950">{fmtR(re.estimate_r)}</span>
+                        <span class="text-slate-500"> {fmtCI(re.ci_lower, re.ci_upper)}</span>
+                      </div>
+                    </summary>
+
+                    <!-- DETAIL PANEL -->
+                    <div class="pb-6 pt-2 md:pl-6">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 to-teal-50/70 p-5">
+                          <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-800 font-mono">Random effects</div>
+                          <div class="mt-2 text-3xl font-extrabold text-slate-950 tabular-nums">r = {fmtR(re.estimate_r)}</div>
+                          <dl class="mt-3 space-y-1 text-sm text-slate-700 font-mono">
+                            <div class="flex justify-between gap-3"><dt>{ciLevel(re)}% CI</dt><dd>{fmtCI(re.ci_lower, re.ci_upper)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>{piLevel(re)}% PI</dt><dd>{fmtCI(re.pi_lower, re.pi_upper)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>p</dt><dd>{fmtP(re.p)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>Studies / effects</dt><dd>{fmtInt(a.k_studies)} / {fmtInt(a.k_effects)}</dd></div>
+                          </dl>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/70 bg-white/60 p-5">
+                          <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono">Hunter–Schmidt</div>
+                          <dl class="mt-3 space-y-1 text-sm text-slate-700 font-mono">
+                            <div class="flex justify-between gap-3"><dt>Bare-bones r̄</dt><dd class="font-semibold text-slate-950">{fmtR(bb?.mean_r)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>CI</dt><dd>{fmtCI(bb?.ci_lower, bb?.ci_upper)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>CR</dt><dd>{fmtCI(bb?.cr_lower, bb?.cr_upper)}</dd></div>
+                            <div class="pt-2 mt-2 border-t border-slate-200/70 flex justify-between gap-3"><dt>Corrected ρ</dt><dd class="font-semibold text-slate-950">{fmtR(cor?.mean_rho)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>CI</dt><dd>{fmtCI(cor?.ci_lower, cor?.ci_upper)}</dd></div>
+                            <div class="flex justify-between gap-3"><dt>CR</dt><dd>{fmtCI(cor?.cr_lower, cor?.cr_upper)}</dd></div>
+                          </dl>
+                        </div>
+
+                        <div class="rounded-2xl border border-white/70 bg-white/60 p-5">
+                          <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono">Heterogeneity</div>
+                          {het ? (
+                            <dl class="mt-3 space-y-1 text-sm text-slate-700 font-mono">
+                              <div class="flex justify-between gap-3"><dt>I²</dt><dd class="font-semibold text-slate-950">{isNum(het.I2) ? `${het.I2.toFixed(1)}%` : DASH}</dd></div>
+                              <div class="flex justify-between gap-3"><dt>τ</dt><dd>{fmtNum(het.tau, 3)}</dd></div>
+                              <div class="flex justify-between gap-3"><dt>Q{isNum(het.Q_df) ? `(${het.Q_df})` : ''}</dt><dd>{fmtNum(het.Q, 1)}</dd></div>
+                              <div class="flex justify-between gap-3"><dt>p</dt><dd>{fmtP(het.Q_p)}</dd></div>
+                            </dl>
+                          ) : <p class="mt-3 text-sm text-slate-500">{DASH}</p>}
+                        </div>
+
+                        <div class="rounded-2xl border border-white/70 bg-white/60 p-5">
+                          <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono">Publication bias</div>
+                          {pb ? (
+                            <>
+                              <dl class="mt-3 space-y-1 text-sm text-slate-700 font-mono">
+                                <div class="flex justify-between gap-3"><dt>Egger p</dt><dd class={isNum(pb.egger_p) && pb.egger_p < 0.05 ? 'font-semibold text-amber-700' : ''}>{fmtP(pb.egger_p)}</dd></div>
+                                <div class="flex justify-between gap-3"><dt>Trim-fill k₀</dt><dd>{fmtInt(pb.trim_fill_k0)}</dd></div>
+                                <div class="flex justify-between gap-3"><dt>Adjusted r</dt><dd>{fmtR(pb.trim_fill_estimate_r)}</dd></div>
+                              </dl>
+                              {pb.note && <p class="mt-3 text-xs text-slate-500 leading-relaxed">{pb.note}</p>}
+                            </>
+                          ) : <p class="mt-3 text-sm text-slate-500">{DASH}</p>}
+                        </div>
+                      </div>
+
+                      {mods.length > 0 && (
+                        <div class="mt-6">
+                          <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono mb-3">Moderators</div>
+                          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            {mods.map((m) => {
+                              const sig = isNum(m.QM_p) && m.QM_p < 0.05;
+                              return (
+                                <div class="rounded-2xl border border-white/70 bg-white/50 p-4 overflow-x-auto">
+                                  <div class="flex items-center justify-between gap-3 mb-2">
+                                    <span class="text-sm font-bold text-slate-950">{tidy(m.label ?? humanize(m.moderator))}</span>
+                                    <span class={`rounded-full px-2.5 py-0.5 text-[11px] font-mono font-semibold ${sig ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-600'}`}>
+                                      Q<sub>M</sub> p {fmtP(m.QM_p)}
+                                    </span>
+                                  </div>
+                                  <table class="w-full text-xs font-mono tabular-nums">
+                                    <thead>
+                                      <tr class="text-slate-500 text-left">
+                                        <th class="font-semibold py-1 pr-2">Level</th>
+                                        <th class="font-semibold py-1 px-2 text-right">k</th>
+                                        <th class="font-semibold py-1 px-2 text-right">N</th>
+                                        <th class="font-semibold py-1 pl-2 text-right">r [CI]</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody class="text-slate-700">
+                                      {(m.levels ?? []).map((l: any) => (
+                                        <tr class="border-t border-slate-200/60">
+                                          <td class="py-1 pr-2 font-sans">{tidy(l.label ?? humanize(l.level))}</td>
+                                          <td class="py-1 px-2 text-right">{fmtInt(l.k)}</td>
+                                          <td class="py-1 px-2 text-right">{fmtInt(l.total_n)}</td>
+                                          <td class="py-1 pl-2 text-right whitespace-nowrap">
+                                            <span class="font-semibold text-slate-950">{fmtR(l.estimate_r)}</span>{isNum(l.ci_lower) && <span class="text-slate-500"> {fmtCI(l.ci_lower, l.ci_upper)}</span>}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                  {m.note && <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">{m.note}</p>}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {aw.length > 0 && (
+                        <ul class="mt-5 space-y-1.5 text-xs text-slate-500 leading-relaxed">
+                          {aw.map((w) => (
+                            <li class="flex gap-2"><span class="mt-1.5 h-1 w-1 rounded-full bg-slate-400 shrink-0"></span><span>{w}</span></li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                );
+              })}
+            </div>
+
+            <!-- axis -->
+            <div class="grid grid-cols-1 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_10rem] gap-6 pt-3 border-t border-slate-200/70">
+              <span class="hidden md:block"></span>
+              <div class="relative h-5 text-[11px] font-mono text-slate-500 mx-2 md:mx-0">
+                {ticks.map((t) => (
+                  <span class="absolute -translate-x-1/2" style={`left:${pos(t)}%`}>{t === 0 ? '0' : fmtR(t, 1)}</span>
+                ))}
+              </div>
+              <span class="hidden md:block"></span>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-emerald-600 ring-2 ring-white"></span>Pooled r</span>
+              <span class="inline-flex items-center gap-2"><span class="h-1 w-6 rounded-full bg-emerald-700"></span>{ciLevel(pooled[0].random_effects)}% confidence interval</span>
+              <span class="inline-flex items-center gap-2"><span class="h-1.5 w-6 rounded-full bg-emerald-300/60"></span>{piLevel(pooled[0].random_effects)}% prediction interval</span>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- NOT ENOUGH STUDIES YET -->
+      {unpooled.length > 0 && (
+        <section class="mb-20 sm:mb-28" aria-labelledby="unpooled-heading">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Emerging</div>
+          <h2 id="unpooled-heading" class="text-3xl font-extrabold text-slate-950 font-sans tracking-tight">Not enough studies yet</h2>
+          <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl">
+            These relationships appear in the literature but have fewer than
+            {isNum(methods?.minimum_k?.pooling) ? ` ${methods.minimum_k.pooling} ` : ' three '}
+            independent samples, so they are not pooled. They will move up as new studies are coded.
+          </p>
+          <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {unpooled.map((a) => (
+              <div class="rounded-2xl border border-white/70 bg-white/45 p-5 backdrop-blur-xl shadow-sm">
+                <div class="text-sm font-semibold text-slate-950 leading-snug">
+                  {tidy(a.predictor_label ?? humanize(a.predictor))} <span class="text-emerald-600">→</span> {tidy(a.outcome_label ?? humanize(a.outcome))}
+                </div>
+                <div class="mt-3 flex items-end justify-between gap-3 font-mono text-xs text-slate-500">
+                  <span>k = {fmtInt(a.k_samples)} · N = {fmtInt(a.total_n)}</span>
+                  {isNum(a.bare_bones?.mean_r) && (
+                    <span class="text-slate-700" title={a.k_samples === 1 ? 'Single-sample r' : 'Sample-size-weighted mean r (bare-bones)'}>
+                      r̄ = <strong class="text-slate-950">{fmtR(a.bare_bones.mean_r)}</strong>
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <!-- DESIGNS + METHODS -->
+      <section class="mb-20 sm:mb-28 grid grid-cols-1 lg:grid-cols-5 gap-8" aria-labelledby="methods-heading">
+        {designs.length > 0 && (
+          <div class="lg:col-span-2 rounded-3xl border border-white/70 bg-white/55 p-6 sm:p-8 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)] self-start">
+            <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-1">Study designs</div>
+            <div class="text-sm text-slate-500 mb-6">Coded samples by design</div>
+            <ul class="space-y-4">
+              {designs.map((d) => (
+                <li>
+                  <div class="flex justify-between text-sm mb-1.5">
+                    <span class="font-medium text-slate-800">{d.label ?? humanize(d.design)}</span>
+                    <span class="font-mono tabular-nums text-slate-600">{fmtInt(d.samples)}</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-slate-200/60 overflow-hidden">
+                    <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-brand-600" style={`width:${isNum(d.samples) ? (d.samples / maxDesign) * 100 : 0}%`}></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class={designs.length > 0 ? 'lg:col-span-3' : 'lg:col-span-5'}>
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Methods</div>
+          <h2 id="methods-heading" class="text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-6">How the numbers are made</h2>
+          <div class="space-y-3">
+            {methodEntries.map(([k, v]) => (
+              <details class="group rounded-2xl border border-white/70 bg-white/50 backdrop-blur-xl shadow-sm">
+                <summary class="list-none cursor-pointer flex items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                  <span class="text-base font-semibold text-slate-950">{methodNames[k] ?? humanize(k)}</span>
+                  <svg class="h-4 w-4 shrink-0 text-emerald-600 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7" /></svg>
+                </summary>
+                <p class="px-5 pb-5 -mt-1 text-sm text-slate-600 leading-relaxed">{v}</p>
+              </details>
+            ))}
+          </div>
+
+          {minimumK.length > 0 && (
+            <div class="mt-6 rounded-2xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-teal-50/80 p-5">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-800 font-mono mb-3">Minimum independent samples (k)</div>
+              <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                {minimumK.map(([k, v]) => (
+                  <div>
+                    <dd class="text-2xl font-extrabold text-slate-950 tabular-nums">{v as number}</dd>
+                    <dt class="text-xs text-slate-600 mt-0.5">{minKNames[k] ?? humanize(k)}</dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {warnings.length > 0 && (
+            <div class="mt-6">
+              <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 font-mono mb-2">Pipeline notes</div>
+              <ul class="space-y-1.5 text-sm text-slate-600 leading-relaxed">
+                {warnings.map((w) => (
+                  <li class="flex gap-2"><span class="mt-2 h-1 w-1 rounded-full bg-slate-400 shrink-0"></span><span>{w}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <!-- STUDIES -->
+      {studies.length > 0 && (
+        <section aria-labelledby="studies-heading">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Sources</div>
+              <h2 id="studies-heading" class="text-3xl font-extrabold text-slate-950 font-sans tracking-tight">Coded studies</h2>
+              <p class="mt-2 text-sm text-slate-500" data-study-count aria-live="polite">{fmtInt(studies.length)} studies, newest first</p>
+            </div>
+            <label class="relative block w-full sm:w-80">
+              <span class="sr-only">Filter studies</span>
+              <svg class="pointer-events-none absolute z-10 left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" /></svg>
+              <input
+                type="search"
+                data-study-filter
+                placeholder="Filter by title, author, journal, outcome…"
+                class="w-full rounded-xl border border-white/70 bg-white/70 backdrop-blur-md py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-400"
+              />
+            </label>
+          </div>
+
+          <ul class="rounded-3xl border border-white/70 bg-white/55 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)] divide-y divide-slate-200/60 max-h-[48rem] overflow-y-auto">
+            {studies.map((s) => {
+              const authors = authorLine(s);
+              const dz: string[] = (s.designs ?? []).map((d: string) => lookup(designLabels, d));
+              const tp: string[] = (s.topologies ?? []).filter((t: string) => t !== 'unclear').map((t: string) => lookup(topologyLabels, t));
+              const outs: string[] = (s.outcomes ?? []).filter((o: string) => o !== 'other').map((o: string) => lookup(varLabels, o));
+              const preds: string[] = (s.predictors ?? []).filter((p: string) => p !== 'other').map((p: string) => lookup(varLabels, p));
+              const ns: number[] = (s.sample_sizes ?? []).filter(isNum);
+              const search = [s.title, s.authors, s.journal, s.year, ...dz, ...tp, ...outs, ...preds].filter(Boolean).join(' ').toLowerCase();
+              return (
+                <li class="px-5 sm:px-7 py-5" data-study data-search={search}>
+                  <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-6">
+                    <div class="min-w-0">
+                      {s.url ? (
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" class="text-base font-semibold text-slate-950 hover:text-emerald-700 transition-colors leading-snug">
+                          {s.title ?? s.study_id}
+                        </a>
+                      ) : (
+                        <span class="text-base font-semibold text-slate-950 leading-snug">{s.title ?? s.study_id ?? DASH}</span>
+                      )}
+                      <div class="mt-1 text-sm text-slate-500">
+                        {[authors, s.year, s.journal].filter(Boolean).join(' · ') || DASH}
+                      </div>
+                    </div>
+                    <div class="shrink-0 text-xs font-mono text-slate-500 sm:text-right tabular-nums">
+                      {ns.length > 0 && <div>N = {ns.map((n) => fmtInt(n)).join(', ')}</div>}
+                      {isNum(s.k_effects) && <div>{s.k_effects} effect{s.k_effects === 1 ? '' : 's'}</div>}
+                    </div>
+                  </div>
+                  {(dz.length > 0 || tp.length > 0 || outs.length > 0) && (
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                      {dz.map((d) => <span class="rounded-full bg-slate-100/90 border border-slate-200/70 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">{d}</span>)}
+                      {tp.map((t) => <span class="rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">{t}</span>)}
+                      {outs.map((o) => <span class="rounded-full bg-white/80 border border-white px-2.5 py-0.5 text-[11px] text-slate-600">{o}</span>)}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+            <li class="hidden px-7 py-10 text-center text-sm text-slate-500" data-study-empty>No studies match that filter.</li>
+          </ul>
+        </section>
+      )}
+
+      <p class="mt-12 text-xs text-slate-400 font-mono">
+        Statistics generated {fmtDate(data.stats_generated_at)} · Published {fmtDate(data.published_at)} · Schema v{data.schema_version}
+      </p>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-study-filter]');
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-study]'));
+  const count = document.querySelector<HTMLElement>('[data-study-count]');
+  const empty = document.querySelector<HTMLElement>('[data-study-empty]');
+  const initial = count?.textContent ?? '';
+  input?.addEventListener('input', () => {
+    const terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const row of rows) {
+      const hay = row.dataset.search ?? '';
+      const match = terms.every((t) => hay.includes(t));
+      row.hidden = !match;
+      if (match) shown++;
+    }
+    empty?.classList.toggle('hidden', shown > 0);
+    if (count) count.textContent = terms.length ? `${shown} of ${rows.length} studies` : initial;
+  });
+</script>

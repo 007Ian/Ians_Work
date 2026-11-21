@@ -1,0 +1,78 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const modules = import.meta.glob('../../data/research/*.json', { eager: true });
+const topics = Object.values(modules)
+  .map((m: any) => m.default ?? m)
+  .filter((d: any) => d && d.schema_version === 1 && d.topic)
+  .sort((a: any, b: any) => String(b.stats_generated_at ?? '').localeCompare(String(a.stats_generated_at ?? '')));
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const fmtInt = (v: unknown) => (isNum(v) ? v.toLocaleString('en-US') : '—');
+const fmtDate = (iso: unknown) => {
+  if (typeof iso !== 'string') return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+};
+---
+
+<Layout
+  title="Research | Living Meta-Analyses — New Leaf Analytics"
+  description="Automated, continuously updated meta-analyses of the I/O psychology literature, pooled in R with metafor and psychmeta."
+>
+  <div class="py-16 sm:py-24 lg:py-32">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-14 sm:mb-20">
+        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200/80 px-4 py-1.5 text-xs sm:text-sm font-bold uppercase tracking-widest text-emerald-800 shadow-sm mb-6">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Research
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 font-sans leading-tight">
+          Living Meta-Analyses
+        </h1>
+        <p class="mt-6 text-xl text-slate-600 leading-relaxed">
+          An AI-assisted pipeline that finds, screens and codes empirical studies, verifies every number
+          against a verbatim quote, and pools the results in R. Each page updates automatically as new
+          evidence is coded.
+        </p>
+      </div>
+
+      {topics.length === 0 ? (
+        <p class="text-slate-500">No research topics published yet.</p>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {topics.map((t: any) => (
+            <a
+              href={`${base}/research/${t.topic}`}
+              class="group rounded-3xl border border-white/70 bg-white/55 p-8 sm:p-10 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)] hover:border-emerald-400/50 hover:bg-white/70 transition-all duration-300 flex flex-col"
+            >
+              <div class="flex items-center justify-between gap-3 text-xs font-mono">
+                <span class="font-bold uppercase tracking-widest text-emerald-700">Meta-analysis</span>
+                {t.status === 'proof_of_concept' && (
+                  <span class="rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 font-semibold text-amber-800">Proof of concept</span>
+                )}
+              </div>
+              <h2 class="mt-4 text-2xl font-extrabold text-slate-950 tracking-tight group-hover:text-emerald-800 transition-colors">
+                {t.topic_title ?? t.topic}
+              </h2>
+              <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+                <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">studies</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.studies_coded)}</dd></div>
+                <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">participants</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.participants_coded)}</dd></div>
+                <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">pooled results</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.analyses_pooled)}</dd></div>
+              </dl>
+              <div class="mt-8 pt-5 border-t border-slate-200/70 flex items-center justify-between text-sm">
+                <span class="text-slate-500 font-mono text-xs">Updated {fmtDate(t.stats_generated_at)}</span>
+                <span class="inline-flex items-center font-semibold text-emerald-700">
+                  View results
+                  <svg class="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</Layout>
