@@ -4,58 +4,58 @@
  "status_note": "Proof of concept. This automated meta-analysis is still in development: papers are found, screened and coded by AI with verbatim-quote checks, and the pooling is done in R. Results are preliminary and have not been peer reviewed. Screening is still in progress (about 290 of 1,000 candidate papers not yet screened), so these numbers will change. Algorithmic-management results (computer-based management where the study does not confirm AI) are reported separately from AI results.",
  "topic": "topology",
  "topic_title": "AI Topological Integration (In-, On-, Over-the-Loop)",
- "stats_generated_at": "2026-11-22T18:53:03Z",
- "published_at": "2026-11-22T19:05:08Z",
+ "stats_generated_at": "2026-11-23T15:54:31Z",
+ "published_at": "2026-11-23T15:54:36Z",
  "software": {
   "R": "4.6.0",
   "metafor": "5.2.1",
   "psychmeta": "2.7.0"
  },
  "totals": {
-  "papers_screened": 486,
-  "papers_ineligible": 208,
-  "studies_coded": 61,
-  "samples_coded": 67,
-  "effects_coded": 200,
-  "participants_coded": 112212,
-  "studies_pooled": 52,
-  "samples_pooled": 58,
-  "effects_pooled": 169,
-  "effects_dropped": 31,
-  "effects_quote_verified": 151,
-  "analyses": 33,
-  "analyses_pooled": 13
+  "papers_screened": 490,
+  "papers_ineligible": 152,
+  "studies_coded": 73,
+  "samples_coded": 80,
+  "effects_coded": 241,
+  "participants_coded": 57999,
+  "studies_pooled": 62,
+  "samples_pooled": 69,
+  "effects_pooled": 200,
+  "effects_dropped": 41,
+  "effects_quote_verified": 181,
+  "analyses": 36,
+  "analyses_pooled": 17
  },
  "designs": [
   {
    "design": "cross_sectional",
    "label": "Cross-sectional survey",
-   "samples": 38
+   "samples": 48
   },
   {
    "design": "lab_experiment",
    "label": "Lab experiment",
-   "samples": 9
+   "samples": 12
   },
   {
    "design": "longitudinal",
    "label": "Longitudinal",
-   "samples": 9
-  },
-  {
-   "design": "quasi_experiment",
-   "label": "Quasi-experiment",
-   "samples": 6
+   "samples": 8
   },
   {
    "design": "field_experiment",
    "label": "Field experiment",
+   "samples": 7
+  },
+  {
+   "design": "quasi_experiment",
+   "label": "Quasi-experiment",
    "samples": 5
   }
  ],
  "methods": {
   "dependence": "Effects from the same sample within an analysis are averaged (r, N, reliabilities) so each independent sample contributes one effect to every model.",
-  "effect_size_conversion": "A printed r is used as is. Otherwise d is taken, in priority order, from a printed d/g, a printed effect in SD units, group means and SDs (pooled-SD Cohen's d, metafor::escalc, no small-sample correction), a two-group t, or a two-group F with df1 = 1 signed by the reported direction (psychmeta::convert_es). n = n1 + n2 when only group sizes are printed.",
+  "effect_size_conversion": "A printed r is used as is. Otherwise d is taken, in priority order, from a printed d/g, a printed effect in SD units, group means and SDs (pooled-SD Cohen's d, metafor::escalc, no small-sample correction), a two-group t, or a two-group F with df1 = 1 signed by the reported direction (psychmeta::convert_es). A printed d that contradicts the paper's own means and SDs (opposite sign or off by more than max(0.1, 25%)) is replaced by the d from the means; without means, a printed d whose sign contradicts the reported direction is dropped. n = n1 + n2 when only group sizes are printed, and for two-arm comparisons within a larger sample; within-subjects comparisons count each person once (n = the larger condition's n).",
   "direction": "Effects whose outcome is scored opposite to its category (outcome_scoring = higher_means_less, e.g. task time under performance) are multiplied by -1 before pooling; unclear or missing scoring keeps the printed sign.",
   "d_to_r": "r = d / sqrt(d^2 + a), a = (n1 + n2)^2 / (n1 * n2) when group sizes are printed, a = 4 (equal groups) otherwise (Borenstein et al., 2009); applied only when r is not printed.",
   "minimum_k": {
@@ -67,14 +67,177 @@
   "intervals": "95% confidence and prediction intervals; 80% credibility intervals."
  },
  "warnings": [
-  "3 row(s) dropped: missing n.",
-  "28 row(s) dropped: missing effect size.",
-  "56 effect(s) without a printed r were converted to r (reported_d: 15, reported_smd: 4, from_means: 23, from_t: 14).",
-  "25 converted effect(s) assumed equal group sizes (group ns not printed).",
-  "2 effect(s) come from covariate-adjusted regression coefficients rescaled to SD units; they are not raw standardized mean differences.",
-  "16 effect(s) on outcomes scored opposite to their category (higher = less of the construct) were sign-reversed."
+  "41 row(s) dropped: missing effect size.",
+  "70 effect(s) without a printed r were converted to r (reported_d: 10, reported_smd: 12, from_means: 32, from_t: 16).",
+  "8 printed d value(s) contradicted the paper's own means and SDs (opposite sign or a clearly different size) and were replaced by d computed from the means.",
+  "12 two-group comparison(s) used N = n1 + n2 (a subset of a multi-arm study's sample).",
+  "38 converted effect(s) assumed equal group sizes (group ns not printed).",
+  "4 effect(s) come from covariate-adjusted regression coefficients rescaled to SD units; they are not raw standardized mean differences.",
+  "21 effect(s) on outcomes scored opposite to their category (higher = less of the construct) were sign-reversed.",
+  "2 row(s) had an F statistic that could not be converted (numerator df not 1, or the direction of the difference not reported)."
  ],
  "analyses": [
+  {
+   "id": "algorithmic_management__wellbeing_strain",
+   "predictor": "algorithmic_management",
+   "predictor_label": "Algorithmic management (computer-based; AI not confirmed)",
+   "outcome": "wellbeing_strain",
+   "outcome_label": "Strain (stress, burnout; higher = worse)",
+   "predictor_family": "algorithmic_management",
+   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
+   "pooled": true,
+   "k_studies": 11,
+   "k_samples": 11,
+   "k_effects": 21,
+   "total_n": 4829,
+   "random_effects": {
+    "estimate_r": 0.3207,
+    "ci_lower": 0.2037,
+    "ci_upper": 0.4287,
+    "pi_lower": -0.0919,
+    "pi_upper": 0.6394,
+    "p": 2.243e-07,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.3045,
+    "ci_lower": 0.1834,
+    "ci_upper": 0.4255,
+    "cr_lower": 0.0645,
+    "cr_upper": 0.5444
+   },
+   "corrected": {
+    "mean_rho": 0.3457,
+    "ci_lower": 0.2047,
+    "ci_upper": 0.4867,
+    "cr_lower": 0.0659,
+    "cr_upper": 0.6255
+   },
+   "heterogeneity": {
+    "I2": 94.9,
+    "tau": 0.2069,
+    "Q": 177.51,
+    "Q_df": 10,
+    "Q_p": 7.708e-33
+   },
+   "publication_bias": {
+    "egger_p": 0.9873,
+    "trim_fill_k0": 0,
+    "trim_fill_estimate_r": 0.3207,
+    "note": null
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "on_the_loop",
+       "label": "Human-on-the-loop",
+       "k": 1,
+       "total_n": 446,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 10,
+       "total_n": 4383,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: on_the_loop. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": 0.3143,
+     "levels": [
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 3,
+       "total_n": 1747,
+       "estimate_r": 0.2243,
+       "ci_lower": -0.0107,
+       "ci_upper": 0.4359
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 8,
+       "total_n": 3082,
+       "estimate_r": 0.3562,
+       "ci_lower": 0.2208,
+       "ci_upper": 0.4781
+      }
+     ],
+     "note": null
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": 0.186,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 9,
+       "total_n": 4037,
+       "estimate_r": 0.2857,
+       "ci_lower": 0.1584,
+       "ci_upper": 0.4037
+      },
+      {
+       "level": "other",
+       "label": "Other",
+       "k": 2,
+       "total_n": 792,
+       "estimate_r": 0.467,
+       "ci_lower": 0.218,
+       "ci_upper": 0.6589
+      }
+     ],
+     "note": null
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 10,
+       "total_n": 4383,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "longitudinal",
+       "label": "Longitudinal",
+       "k": 1,
+       "total_n": 446,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: longitudinal. Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "4 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "3 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 10 of 11 samples, ryy for 9 of 11)."
+   ]
+  },
   {
    "id": "ai_use_vs_no_ai__task_performance",
    "predictor": "ai_use_vs_no_ai",
@@ -86,43 +249,43 @@
    "pooled": true,
    "k_studies": 9,
    "k_samples": 10,
-   "k_effects": 22,
-   "total_n": 66348,
+   "k_effects": 29,
+   "total_n": 2992,
    "random_effects": {
-    "estimate_r": 0.2481,
-    "ci_lower": 0.0696,
-    "ci_upper": 0.4112,
-    "pi_lower": -0.3,
-    "pi_upper": 0.6731,
-    "p": 0.006846,
+    "estimate_r": 0.3306,
+    "ci_lower": 0.231,
+    "ci_upper": 0.4233,
+    "pi_lower": 0.0419,
+    "pi_upper": 0.5683,
+    "p": 4.947e-10,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.4968,
-    "ci_lower": 0.4573,
-    "ci_upper": 0.5363,
-    "cr_lower": 0.4215,
-    "cr_upper": 0.5721
+    "mean_r": 0.3391,
+    "ci_lower": 0.2396,
+    "ci_upper": 0.4386,
+    "cr_lower": 0.1604,
+    "cr_upper": 0.5177
    },
    "corrected": {
-    "mean_rho": 0.5459,
-    "ci_lower": 0.5025,
-    "ci_upper": 0.5894,
-    "cr_lower": 0.4631,
-    "cr_upper": 0.6287
+    "mean_rho": 0.3726,
+    "ci_lower": 0.2633,
+    "ci_upper": 0.482,
+    "cr_lower": 0.1763,
+    "cr_upper": 0.5689
    },
    "heterogeneity": {
-    "I2": 97,
-    "tau": 0.2715,
-    "Q": 233.04,
+    "I2": 84,
+    "tau": 0.1436,
+    "Q": 65.45,
     "Q_df": 9,
-    "Q_p": 3.761e-45
+    "Q_p": 1.181e-10
    },
    "publication_bias": {
-    "egger_p": 0.4139,
+    "egger_p": 0.5367,
     "trim_fill_k0": 0,
-    "trim_fill_estimate_r": 0.2481,
+    "trim_fill_estimate_r": 0.3306,
     "note": null
    },
    "moderators": [
@@ -135,7 +298,7 @@
        "level": "in_the_loop",
        "label": "Human-in-the-loop",
        "k": 8,
-       "total_n": 2029,
+       "total_n": 1779,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -153,7 +316,7 @@
        "level": "unclear",
        "label": "Unclear",
        "k": 1,
-       "total_n": 64280,
+       "total_n": 1174,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -178,23 +341,14 @@
       {
        "level": "moderate",
        "label": "Moderate",
-       "k": 8,
-       "total_n": 1615,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 64280,
+       "k": 9,
+       "total_n": 2539,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: low, unclear. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: low. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "ai_system_type",
@@ -204,37 +358,28 @@
       {
        "level": "generative_ai_llm",
        "label": "Generative ai llm",
-       "k": 9,
-       "total_n": 2068,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "predictive_decision_support",
-       "label": "Predictive decision support",
-       "k": 1,
-       "total_n": 64280,
+       "k": 10,
+       "total_n": 2992,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "design",
      "label": "Design",
-     "QM_p": 0.2317,
+     "QM_p": 0.612,
      "levels": [
       {
        "level": "field_experiment",
        "label": "Field experiment",
-       "k": 4,
-       "total_n": 1126,
-       "estimate_r": 0.1032,
-       "ci_lower": -0.207,
-       "ci_upper": 0.3945
+       "k": 5,
+       "total_n": 2050,
+       "estimate_r": 0.362,
+       "ci_lower": 0.2061,
+       "ci_upper": 0.4999
       },
       {
        "level": "lab_experiment",
@@ -257,69 +402,69 @@
       {
        "level": "quasi_experiment",
        "label": "Quasi-experiment",
-       "k": 4,
-       "total_n": 64730,
-       "estimate_r": 0.3681,
-       "ci_lower": 0.0453,
-       "ci_upper": 0.6212
+       "k": 3,
+       "total_n": 450,
+       "estimate_r": 0.2876,
+       "ci_lower": 0.0232,
+       "ci_upper": 0.5144
       }
      ],
      "note": "Level(s) with fewer than 2 samples excluded from the test: lab_experiment, longitudinal."
     }
    ],
    "warnings": [
-    "7 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "8 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
     "18 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 1 of 10 samples, ryy for 1 of 10)."
    ]
   },
   {
-   "id": "algorithmic_management__wellbeing_strain",
+   "id": "algorithmic_management__other",
    "predictor": "algorithmic_management",
    "predictor_label": "Algorithmic management (computer-based; AI not confirmed)",
-   "outcome": "wellbeing_strain",
-   "outcome_label": "Strain (stress, burnout; higher = worse)",
+   "outcome": "other",
+   "outcome_label": "Other",
    "predictor_family": "algorithmic_management",
-   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
+   "outcome_note": "Mixed outcomes that fit no other category (e.g. prosocial behaviour, job crafting, deviance, career growth). The pooled value averages unlike constructs; do not read it as one effect.",
    "pooled": true,
-   "k_studies": 10,
+   "k_studies": 8,
    "k_samples": 10,
-   "k_effects": 19,
-   "total_n": 4167,
+   "k_effects": 12,
+   "total_n": 6045,
    "random_effects": {
-    "estimate_r": 0.351,
-    "ci_lower": 0.1776,
-    "ci_upper": 0.5033,
-    "pi_lower": -0.2409,
-    "pi_upper": 0.7526,
-    "p": 0.0001227,
+    "estimate_r": 0.0764,
+    "ci_lower": -0.172,
+    "ci_upper": 0.3156,
+    "pi_lower": -0.6343,
+    "pi_upper": 0.7171,
+    "p": 0.549,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.3172,
-    "ci_lower": 0.1452,
-    "ci_upper": 0.4891,
-    "cr_lower": -0.0097,
-    "cr_upper": 0.644
+    "mean_r": 0.1601,
+    "ci_lower": -0.0969,
+    "ci_upper": 0.4171,
+    "cr_lower": -0.3338,
+    "cr_upper": 0.6539
    },
    "corrected": {
-    "mean_rho": 0.3548,
-    "ci_lower": 0.1614,
-    "ci_upper": 0.5482,
-    "cr_lower": -0.0129,
-    "cr_upper": 0.7224
+    "mean_rho": 0.177,
+    "ci_lower": -0.1052,
+    "ci_upper": 0.4593,
+    "cr_lower": -0.3653,
+    "cr_upper": 0.7193
    },
    "heterogeneity": {
-    "I2": 97.3,
-    "tau": 0.2975,
-    "Q": 336.14,
+    "I2": 98.9,
+    "tau": 0.4011,
+    "Q": 906.71,
     "Q_df": 9,
-    "Q_p": 5.516e-67
+    "Q_p": 2.216e-189
    },
    "publication_bias": {
-    "egger_p": 0.9589,
+    "egger_p": 0.01937,
     "trim_fill_k0": 1,
-    "trim_fill_estimate_r": 0.3826,
+    "trim_fill_estimate_r": 0.1288,
     "note": null
    },
    "moderators": [
@@ -332,7 +477,7 @@
        "level": "on_the_loop",
        "label": "Human-on-the-loop",
        "k": 1,
-       "total_n": 446,
+       "total_n": 1001,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -341,536 +486,7 @@
        "level": "unclear",
        "label": "Unclear",
        "k": 9,
-       "total_n": 3721,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: on_the_loop. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_autonomy",
-     "label": "Ai autonomy",
-     "QM_p": 0.2872,
-     "levels": [
-      {
-       "level": "moderate",
-       "label": "Moderate",
-       "k": 2,
-       "total_n": 1081,
-       "estimate_r": 0.1644,
-       "ci_lower": -0.2427,
-       "ci_upper": 0.5223
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 8,
-       "total_n": 3086,
-       "estimate_r": 0.3947,
-       "ci_lower": 0.2064,
-       "ci_upper": 0.5547
-      }
-     ],
-     "note": null
-    },
-    {
-     "moderator": "ai_system_type",
-     "label": "Ai system type",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "algorithmic_management",
-       "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 9,
-       "total_n": 3795,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "other",
-       "label": "Other",
-       "k": 1,
-       "total_n": 372,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: other. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "design",
-     "label": "Design",
-     "QM_p": 0.4725,
-     "levels": [
-      {
-       "level": "cross_sectional",
-       "label": "Cross-sectional survey",
-       "k": 8,
-       "total_n": 3297,
-       "estimate_r": 0.3197,
-       "ci_lower": 0.1156,
-       "ci_upper": 0.4979
-      },
-      {
-       "level": "longitudinal",
-       "label": "Longitudinal",
-       "k": 2,
-       "total_n": 870,
-       "estimate_r": 0.4679,
-       "ci_lower": 0.0777,
-       "ci_upper": 0.7337
-      }
-     ],
-     "note": null
-    }
-   ],
-   "warnings": [
-    "4 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "5 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 8 of 10 samples, ryy for 7 of 10)."
-   ]
-  },
-  {
-   "id": "ai_perception_attitude__trust_acceptance",
-   "predictor": "ai_perception_attitude",
-   "predictor_label": "Perceptions of the AI",
-   "outcome": "trust_acceptance",
-   "outcome_label": "Trust & acceptance",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": true,
-   "k_studies": 7,
-   "k_samples": 7,
-   "k_effects": 14,
-   "total_n": 2579,
-   "random_effects": {
-    "estimate_r": 0.4282,
-    "ci_lower": 0.2008,
-    "ci_upper": 0.6118,
-    "pi_lower": -0.2453,
-    "pi_upper": 0.8229,
-    "p": 0.0004162,
-    "ci_level": 95,
-    "pi_level": 95
-   },
-   "bare_bones": {
-    "mean_r": 0.2607,
-    "ci_lower": -0.0933,
-    "ci_upper": 0.6146,
-    "cr_lower": -0.2859,
-    "cr_upper": 0.8072
-   },
-   "corrected": {
-    "mean_rho": 0.2866,
-    "ci_lower": -0.1055,
-    "ci_upper": 0.6788,
-    "cr_lower": -0.3189,
-    "cr_upper": 0.8921
-   },
-   "heterogeneity": {
-    "I2": 97.5,
-    "tau": 0.3372,
-    "Q": 393.8,
-    "Q_df": 6,
-    "Q_p": 6.024e-82
-   },
-   "publication_bias": {
-    "egger_p": null,
-    "trim_fill_k0": null,
-    "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 7 is below the minimum of 10 samples for funnel-plot asymmetry tests."
-   },
-   "moderators": [
-    {
-     "moderator": "topology",
-     "label": "Topology",
-     "QM_p": 0.003824,
-     "levels": [
-      {
-       "level": "in_the_loop",
-       "label": "Human-in-the-loop",
-       "k": 4,
-       "total_n": 1045,
-       "estimate_r": 0.5905,
-       "ci_lower": 0.4208,
-       "ci_upper": 0.7203
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 3,
-       "total_n": 1534,
-       "estimate_r": 0.1664,
-       "ci_lower": -0.0904,
-       "ci_upper": 0.4024
-      }
-     ],
-     "note": null
-    },
-    {
-     "moderator": "ai_autonomy",
-     "label": "Ai autonomy",
-     "QM_p": 0.03322,
-     "levels": [
-      {
-       "level": "low",
-       "label": "Low",
-       "k": 2,
-       "total_n": 280,
-       "estimate_r": 0.598,
-       "ci_lower": 0.3142,
-       "ci_upper": 0.7837
-      },
-      {
-       "level": "moderate",
-       "label": "Moderate",
-       "k": 2,
-       "total_n": 765,
-       "estimate_r": 0.5834,
-       "ci_lower": 0.3044,
-       "ci_upper": 0.7702
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 3,
-       "total_n": 1534,
-       "estimate_r": 0.1672,
-       "ci_lower": -0.1175,
-       "ci_upper": 0.4265
-      }
-     ],
-     "note": null
-    },
-    {
-     "moderator": "ai_system_type",
-     "label": "Ai system type",
-     "QM_p": 1.695e-09,
-     "levels": [
-      {
-       "level": "algorithmic_management",
-       "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 2,
-       "total_n": 677,
-       "estimate_r": 0.356,
-       "ci_lower": 0.2855,
-       "ci_upper": 0.4226
-      },
-      {
-       "level": "predictive_decision_support",
-       "label": "Predictive decision support",
-       "k": 4,
-       "total_n": 1045,
-       "estimate_r": 0.5933,
-       "ci_lower": 0.5506,
-       "ci_upper": 0.6329
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 857,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: unclear."
-    },
-    {
-     "moderator": "design",
-     "label": "Design",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "cross_sectional",
-       "label": "Cross-sectional survey",
-       "k": 7,
-       "total_n": 2579,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
-    }
-   ],
-   "warnings": [
-    "4 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "8 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 7 samples, ryy for 3 of 7)."
-   ]
-  },
-  {
-   "id": "ai_use_vs_no_ai__trust_acceptance",
-   "predictor": "ai_use_vs_no_ai",
-   "predictor_label": "AI use vs. no AI",
-   "outcome": "trust_acceptance",
-   "outcome_label": "Trust & acceptance",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": true,
-   "k_studies": 4,
-   "k_samples": 6,
-   "k_effects": 10,
-   "total_n": 2915,
-   "random_effects": {
-    "estimate_r": -0.0604,
-    "ci_lower": -0.3099,
-    "ci_upper": 0.197,
-    "pi_lower": -0.6303,
-    "pi_upper": 0.5519,
-    "p": 0.6488,
-    "ci_level": 95,
-    "pi_level": 95
-   },
-   "bare_bones": {
-    "mean_r": -0.0778,
-    "ci_lower": -0.3906,
-    "ci_upper": 0.235,
-    "cr_lower": -0.5126,
-    "cr_upper": 0.357
-   },
-   "corrected": {
-    "mean_rho": -0.082,
-    "ci_lower": -0.4327,
-    "ci_upper": 0.2688,
-    "cr_lower": -0.5696,
-    "cr_upper": 0.4057
-   },
-   "heterogeneity": {
-    "I2": 98,
-    "tau": 0.3214,
-    "Q": 244.28,
-    "Q_df": 5,
-    "Q_p": 9.273e-51
-   },
-   "publication_bias": {
-    "egger_p": null,
-    "trim_fill_k0": null,
-    "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 6 is below the minimum of 10 samples for funnel-plot asymmetry tests."
-   },
-   "moderators": [
-    {
-     "moderator": "topology",
-     "label": "Topology",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "in_the_loop",
-       "label": "Human-in-the-loop",
-       "k": 4,
-       "total_n": 1699,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "over_the_loop",
-       "label": "Human-over-the-loop",
-       "k": 1,
-       "total_n": 800,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 416,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: over_the_loop, unclear. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_autonomy",
-     "label": "Ai autonomy",
-     "QM_p": 0.8998,
-     "levels": [
-      {
-       "level": "low",
-       "label": "Low",
-       "k": 3,
-       "total_n": 1411,
-       "estimate_r": -0.0711,
-       "ci_lower": -0.4873,
-       "ci_upper": 0.3714
-      },
-      {
-       "level": "moderate",
-       "label": "Moderate",
-       "k": 2,
-       "total_n": 1088,
-       "estimate_r": -0.1175,
-       "ci_lower": -0.5937,
-       "ci_upper": 0.4196
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 416,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: unclear."
-    },
-    {
-     "moderator": "ai_system_type",
-     "label": "Ai system type",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "algorithmic_management",
-       "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 1,
-       "total_n": 400,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "generative_ai_llm",
-       "label": "Generative ai llm",
-       "k": 1,
-       "total_n": 800,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "predictive_decision_support",
-       "label": "Predictive decision support",
-       "k": 4,
-       "total_n": 1715,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, generative_ai_llm. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "design",
-     "label": "Design",
-     "QM_p": 0.3897,
-     "levels": [
-      {
-       "level": "cross_sectional",
-       "label": "Cross-sectional survey",
-       "k": 2,
-       "total_n": 816,
-       "estimate_r": -0.066,
-       "ci_lower": -0.3524,
-       "ci_upper": 0.2317
-      },
-      {
-       "level": "lab_experiment",
-       "label": "Lab experiment",
-       "k": 3,
-       "total_n": 1688,
-       "estimate_r": -0.2326,
-       "ci_lower": -0.4484,
-       "ci_upper": 0.0088
-      },
-      {
-       "level": "quasi_experiment",
-       "label": "Quasi-experiment",
-       "k": 1,
-       "total_n": 411,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: quasi_experiment."
-    }
-   ],
-   "warnings": [
-    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "No predictor reliabilities reported: corrected for unreliability in Y only.",
-    "4 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 0 of 6 samples, ryy for 2 of 6)."
-   ]
-  },
-  {
-   "id": "algorithmic_management__job_satisfaction",
-   "predictor": "algorithmic_management",
-   "predictor_label": "Algorithmic management (computer-based; AI not confirmed)",
-   "outcome": "job_satisfaction",
-   "outcome_label": "Job satisfaction",
-   "predictor_family": "algorithmic_management",
-   "outcome_note": null,
-   "pooled": true,
-   "k_studies": 6,
-   "k_samples": 6,
-   "k_effects": 11,
-   "total_n": 29105,
-   "random_effects": {
-    "estimate_r": 0.1536,
-    "ci_lower": -0.0735,
-    "ci_upper": 0.3656,
-    "pi_lower": -0.4172,
-    "pi_upper": 0.6375,
-    "p": 0.1841,
-    "ci_level": 95,
-    "pi_level": 95
-   },
-   "bare_bones": {
-    "mean_r": -0.0045,
-    "ci_lower": -0.1174,
-    "ci_upper": 0.1085,
-    "cr_lower": -0.1619,
-    "cr_upper": 0.153
-   },
-   "corrected": {
-    "mean_rho": -0.0045,
-    "ci_lower": -0.1311,
-    "ci_upper": 0.122,
-    "cr_lower": -0.1809,
-    "cr_upper": 0.1719
-   },
-   "heterogeneity": {
-    "I2": 98.7,
-    "tau": 0.2826,
-    "Q": 324.79,
-    "Q_df": 5,
-    "Q_p": 4.674e-68
-   },
-   "publication_bias": {
-    "egger_p": null,
-    "trim_fill_k0": null,
-    "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 6 is below the minimum of 10 samples for funnel-plot asymmetry tests."
-   },
-   "moderators": [
-    {
-     "moderator": "topology",
-     "label": "Topology",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "on_the_loop",
-       "label": "Human-on-the-loop",
-       "k": 1,
-       "total_n": 446,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 5,
-       "total_n": 28659,
+       "total_n": 5044,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -887,7 +503,7 @@
        "level": "moderate",
        "label": "Moderate",
        "k": 1,
-       "total_n": 446,
+       "total_n": 1001,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -895,8 +511,8 @@
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 5,
-       "total_n": 28659,
+       "k": 9,
+       "total_n": 5044,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -912,8 +528,357 @@
       {
        "level": "algorithmic_management",
        "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 9,
+       "total_n": 5044,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 1,
+       "total_n": 1001,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": 0.3047,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 7,
+       "total_n": 3991,
+       "estimate_r": 0.0171,
+       "ci_lower": -0.2879,
+       "ci_upper": 0.3189
+      },
+      {
+       "level": "field_experiment",
+       "label": "Field experiment",
+       "k": 1,
+       "total_n": 1001,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "longitudinal",
+       "label": "Longitudinal",
+       "k": 2,
+       "total_n": 1053,
+       "estimate_r": 0.3496,
+       "ci_lower": -0.2174,
+       "ci_upper": 0.7402
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: field_experiment."
+    }
+   ],
+   "warnings": [
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "3 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 8 of 10 samples, ryy for 9 of 10)."
+   ]
+  },
+  {
+   "id": "ai_perception_attitude__trust_acceptance",
+   "predictor": "ai_perception_attitude",
+   "predictor_label": "Perceptions of the AI",
+   "outcome": "trust_acceptance",
+   "outcome_label": "Trust & acceptance",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 7,
+   "k_samples": 7,
+   "k_effects": 11,
+   "total_n": 3040,
+   "random_effects": {
+    "estimate_r": 0.5024,
+    "ci_lower": 0.3364,
+    "ci_upper": 0.6381,
+    "pi_lower": -0.0092,
+    "pi_upper": 0.8055,
+    "p": 8.865e-08,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.4208,
+    "ci_lower": 0.1643,
+    "ci_upper": 0.6773,
+    "cr_lower": 0.0256,
+    "cr_upper": 0.816
+   },
+   "corrected": {
+    "mean_rho": 0.4603,
+    "ci_lower": 0.1754,
+    "ci_upper": 0.7452,
+    "cr_lower": 0.0213,
+    "cr_upper": 0.8994
+   },
+   "heterogeneity": {
+    "I2": 96.7,
+    "tau": 0.2673,
+    "Q": 280.23,
+    "Q_df": 6,
+    "Q_p": 1.406e-57
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 7 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": 0.3431,
+     "levels": [
+      {
+       "level": "in_the_loop",
+       "label": "Human-in-the-loop",
+       "k": 3,
+       "total_n": 885,
+       "estimate_r": 0.584,
+       "ci_lower": 0.3397,
+       "ci_upper": 0.7544
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 4,
+       "total_n": 2155,
+       "estimate_r": 0.4371,
+       "ci_lower": 0.1982,
+       "ci_upper": 0.6269
+      }
+     ],
+     "note": null
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": 0.4514,
+     "levels": [
+      {
+       "level": "low",
+       "label": "Low",
+       "k": 1,
+       "total_n": 120,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 2,
+       "total_n": 765,
+       "estimate_r": 0.5832,
+       "ci_lower": 0.24,
+       "ci_upper": 0.7968
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 4,
+       "total_n": 2155,
+       "estimate_r": 0.4372,
+       "ci_lower": 0.1699,
+       "ci_upper": 0.6446
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: low."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": 0.3225,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 1,
+       "total_n": 332,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "other",
+       "label": "Other",
+       "k": 1,
+       "total_n": 420,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 3,
+       "total_n": 885,
+       "estimate_r": 0.5839,
+       "ci_lower": 0.3123,
+       "ci_upper": 0.7673
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 2,
+       "total_n": 1403,
+       "estimate_r": 0.3763,
+       "ci_lower": -0.0196,
+       "ci_upper": 0.6702
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, other."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 7,
+       "total_n": 3040,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "8 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 7 samples, ryy for 3 of 7)."
+   ]
+  },
+  {
+   "id": "algorithmic_management__job_satisfaction",
+   "predictor": "algorithmic_management",
+   "predictor_label": "Algorithmic management (computer-based; AI not confirmed)",
+   "outcome": "job_satisfaction",
+   "outcome_label": "Job satisfaction",
+   "predictor_family": "algorithmic_management",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 7,
+   "k_samples": 7,
+   "k_effects": 12,
+   "total_n": 29293,
+   "random_effects": {
+    "estimate_r": 0.1275,
+    "ci_lower": -0.0899,
+    "ci_upper": 0.3333,
+    "pi_lower": -0.4487,
+    "pi_upper": 0.6288,
+    "p": 0.2497,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": -0.0035,
+    "ci_lower": -0.1049,
+    "ci_upper": 0.0979,
+    "cr_lower": -0.1598,
+    "cr_upper": 0.1527
+   },
+   "corrected": {
+    "mean_rho": -0.0032,
+    "ci_lower": -0.1176,
+    "ci_upper": 0.1113,
+    "cr_lower": -0.1795,
+    "cr_upper": 0.1732
+   },
+   "heterogeneity": {
+    "I2": 98.7,
+    "tau": 0.2913,
+    "Q": 347.11,
+    "Q_df": 6,
+    "Q_p": 6.452e-72
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 7 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "on_the_loop",
+       "label": "Human-on-the-loop",
+       "k": 1,
+       "total_n": 446,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
        "k": 6,
-       "total_n": 29105,
+       "total_n": 28847,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: on_the_loop. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 1,
+       "total_n": 446,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 6,
+       "total_n": 28847,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: moderate. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 7,
+       "total_n": 29293,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -924,206 +889,33 @@
     {
      "moderator": "design",
      "label": "Design",
-     "QM_p": 0.08295,
+     "QM_p": 0.1419,
      "levels": [
       {
        "level": "cross_sectional",
        "label": "Cross-sectional survey",
        "k": 4,
-       "total_n": 27972,
-       "estimate_r": 0.0344,
-       "ci_lower": -0.1984,
-       "ci_upper": 0.2635
+       "total_n": 27794,
+       "estimate_r": -0.001,
+       "ci_lower": -0.2587,
+       "ci_upper": 0.2569
       },
       {
        "level": "longitudinal",
        "label": "Longitudinal",
-       "k": 2,
-       "total_n": 1133,
-       "estimate_r": 0.3763,
-       "ci_lower": 0.0619,
-       "ci_upper": 0.6227
-      }
-     ],
-     "note": null
-    }
-   ],
-   "warnings": [
-    "3 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "5 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 6 samples, ryy for 4 of 6)."
-   ]
-  },
-  {
-   "id": "ai_use_vs_no_ai__decision_quality",
-   "predictor": "ai_use_vs_no_ai",
-   "predictor_label": "AI use vs. no AI",
-   "outcome": "decision_quality",
-   "outcome_label": "Decision quality",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": true,
-   "k_studies": 4,
-   "k_samples": 5,
-   "k_effects": 8,
-   "total_n": 65091,
-   "random_effects": {
-    "estimate_r": 0.4444,
-    "ci_lower": -0.0446,
-    "ci_upper": 0.7616,
-    "pi_lower": -0.6488,
-    "pi_upper": 0.9389,
-    "p": 0.07307,
-    "ci_level": 95,
-    "pi_level": 95
-   },
-   "bare_bones": {
-    "mean_r": -0.0008,
-    "ci_lower": -0.094,
-    "ci_upper": 0.0923,
-    "cr_lower": -0.115,
-    "cr_upper": 0.1133
-   },
-   "corrected": null,
-   "heterogeneity": {
-    "I2": 99.3,
-    "tau": 0.5799,
-    "Q": 521.38,
-    "Q_df": 4,
-    "Q_p": 1.591e-111
-   },
-   "publication_bias": {
-    "egger_p": null,
-    "trim_fill_k0": null,
-    "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
-   },
-   "moderators": [
-    {
-     "moderator": "topology",
-     "label": "Topology",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "in_the_loop",
-       "label": "Human-in-the-loop",
-       "k": 4,
-       "total_n": 811,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 64280,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: unclear. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_autonomy",
-     "label": "Ai autonomy",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "moderate",
-       "label": "Moderate",
-       "k": 4,
-       "total_n": 811,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 1,
-       "total_n": 64280,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: unclear. Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_system_type",
-     "label": "Ai system type",
-     "QM_p": 0.9251,
-     "levels": [
-      {
-       "level": "generative_ai_llm",
-       "label": "Generative ai llm",
-       "k": 2,
-       "total_n": 758,
-       "estimate_r": 0.4192,
-       "ci_lower": -0.4494,
-       "ci_upper": 0.8804
-      },
-      {
-       "level": "predictive_decision_support",
-       "label": "Predictive decision support",
        "k": 3,
-       "total_n": 64333,
-       "estimate_r": 0.4661,
-       "ci_lower": -0.2714,
-       "ci_upper": 0.8588
+       "total_n": 1499,
+       "estimate_r": 0.2925,
+       "ci_lower": -0.0038,
+       "ci_upper": 0.5416
       }
      ],
      "note": null
-    },
-    {
-     "moderator": "design",
-     "label": "Design",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "cross_sectional",
-       "label": "Cross-sectional survey",
-       "k": 1,
-       "total_n": 35,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "field_experiment",
-       "label": "Field experiment",
-       "k": 2,
-       "total_n": 758,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "lab_experiment",
-       "label": "Lab experiment",
-       "k": 1,
-       "total_n": 18,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      },
-      {
-       "level": "quasi_experiment",
-       "label": "Quasi-experiment",
-       "k": 1,
-       "total_n": 64280,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: cross_sectional, lab_experiment, quasi_experiment. Not tested: fewer than two levels have at least 2 samples."
     }
    ],
    "warnings": [
     "3 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "No reliabilities reported: artifact corrections not applied."
+    "4 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 5 of 7 samples, ryy for 5 of 7)."
    ]
   },
   {
@@ -1135,46 +927,46 @@
    "predictor_family": "algorithmic_management",
    "outcome_note": null,
    "pooled": true,
-   "k_studies": 3,
-   "k_samples": 5,
-   "k_effects": 5,
-   "total_n": 2112,
+   "k_studies": 4,
+   "k_samples": 6,
+   "k_effects": 6,
+   "total_n": 2478,
    "random_effects": {
-    "estimate_r": 0.0126,
-    "ci_lower": -0.3033,
-    "ci_upper": 0.3259,
-    "pi_lower": -0.6516,
-    "pi_upper": 0.6658,
-    "p": 0.9397,
+    "estimate_r": -0.2285,
+    "ci_lower": -0.3902,
+    "ci_upper": -0.0532,
+    "pi_lower": -0.6015,
+    "pi_upper": 0.2262,
+    "p": 0.01102,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": -0.0145,
-    "ci_lower": -0.4832,
-    "ci_upper": 0.4542,
-    "cr_lower": -0.5884,
-    "cr_upper": 0.5594
+    "mean_r": -0.2528,
+    "ci_lower": -0.4729,
+    "ci_upper": -0.0327,
+    "cr_lower": -0.5548,
+    "cr_upper": 0.0491
    },
    "corrected": {
-    "mean_rho": -0.0228,
-    "ci_lower": -0.5649,
-    "ci_upper": 0.5192,
-    "cr_lower": -0.6866,
-    "cr_upper": 0.6409
+    "mean_rho": -0.2969,
+    "ci_lower": -0.5472,
+    "ci_upper": -0.0466,
+    "cr_lower": -0.6399,
+    "cr_upper": 0.0462
    },
    "heterogeneity": {
-    "I2": 98.2,
-    "tau": 0.3676,
-    "Q": 263.46,
-    "Q_df": 4,
-    "Q_p": 8.174e-56
+    "I2": 94.9,
+    "tau": 0.2177,
+    "Q": 98.3,
+    "Q_df": 5,
+    "Q_p": 1.206e-19
    },
    "publication_bias": {
     "egger_p": null,
     "trim_fill_k0": null,
     "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+    "note": "Not tested: k = 6 is below the minimum of 10 samples for funnel-plot asymmetry tests."
    },
    "moderators": [
     {
@@ -1194,8 +986,8 @@
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 4,
-       "total_n": 1882,
+       "k": 5,
+       "total_n": 2248,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1206,7 +998,7 @@
     {
      "moderator": "ai_autonomy",
      "label": "Ai autonomy",
-     "QM_p": null,
+     "QM_p": 0.6329,
      "levels": [
       {
        "level": "low",
@@ -1222,21 +1014,21 @@
        "label": "Moderate",
        "k": 3,
        "total_n": 1195,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
+       "estimate_r": -0.237,
+       "ci_lower": -0.4868,
+       "ci_upper": 0.0486
       },
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 1,
-       "total_n": 687,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
+       "k": 2,
+       "total_n": 1053,
+       "estimate_r": -0.1294,
+       "ci_lower": -0.449,
+       "ci_upper": 0.2195
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: low, unclear. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: low."
     },
     {
      "moderator": "ai_system_type",
@@ -1246,8 +1038,8 @@
       {
        "level": "algorithmic_management",
        "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 5,
-       "total_n": 2112,
+       "k": 6,
+       "total_n": 2478,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1281,8 +1073,8 @@
       {
        "level": "longitudinal",
        "label": "Longitudinal",
-       "k": 3,
-       "total_n": 1247,
+       "k": 4,
+       "total_n": 1613,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1302,46 +1094,46 @@
    "predictor_family": "algorithmic_management",
    "outcome_note": null,
    "pooled": true,
-   "k_studies": 4,
-   "k_samples": 5,
-   "k_effects": 8,
-   "total_n": 1550,
+   "k_studies": 5,
+   "k_samples": 6,
+   "k_effects": 10,
+   "total_n": 1877,
    "random_effects": {
-    "estimate_r": -0.075,
-    "ci_lower": -0.4713,
-    "ci_upper": 0.3465,
-    "pi_lower": -0.8139,
-    "pi_upper": 0.7565,
-    "p": 0.7358,
+    "estimate_r": -0.1145,
+    "ci_lower": -0.4462,
+    "ci_upper": 0.2448,
+    "pi_lower": -0.7909,
+    "pi_upper": 0.6878,
+    "p": 0.5367,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": -0.0941,
-    "ci_lower": -0.6786,
-    "ci_upper": 0.4905,
-    "cr_lower": -0.8107,
-    "cr_upper": 0.6225
+    "mean_r": -0.1307,
+    "ci_lower": -0.5799,
+    "ci_upper": 0.3186,
+    "cr_lower": -0.7572,
+    "cr_upper": 0.4959
    },
    "corrected": {
-    "mean_rho": -0.1054,
-    "ci_lower": -0.7953,
-    "ci_upper": 0.5844,
-    "cr_lower": -0.9512,
-    "cr_upper": 0.7403
+    "mean_rho": -0.1523,
+    "ci_lower": -0.6704,
+    "ci_upper": 0.3658,
+    "cr_lower": -0.8747,
+    "cr_upper": 0.5702
    },
    "heterogeneity": {
-    "I2": 98.7,
-    "tau": 0.4946,
-    "Q": 376.27,
-    "Q_df": 4,
-    "Q_p": 3.719e-80
+    "I2": 98.4,
+    "tau": 0.4524,
+    "Q": 385.35,
+    "Q_df": 5,
+    "Q_p": 4.256e-81
    },
    "publication_bias": {
     "egger_p": null,
     "trim_fill_k0": null,
     "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+    "note": "Not tested: k = 6 is below the minimum of 10 samples for funnel-plot asymmetry tests."
    },
    "moderators": [
     {
@@ -1361,8 +1153,8 @@
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 4,
-       "total_n": 1197,
+       "k": 5,
+       "total_n": 1524,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1373,7 +1165,7 @@
     {
      "moderator": "ai_autonomy",
      "label": "Ai autonomy",
-     "QM_p": 0.5911,
+     "QM_p": 0.493,
      "levels": [
       {
        "level": "high",
@@ -1390,17 +1182,17 @@
        "k": 2,
        "total_n": 560,
        "estimate_r": -0.0861,
-       "ci_lower": -0.6514,
-       "ci_upper": 0.5407
+       "ci_lower": -0.5726,
+       "ci_upper": 0.4453
       },
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 2,
-       "total_n": 637,
-       "estimate_r": -0.3402,
-       "ci_lower": -0.7801,
-       "ci_upper": 0.3248
+       "k": 3,
+       "total_n": 964,
+       "estimate_r": -0.3287,
+       "ci_lower": -0.6655,
+       "ci_upper": 0.1191
       }
      ],
      "note": "Level(s) with fewer than 2 samples excluded from the test: high."
@@ -1413,8 +1205,8 @@
       {
        "level": "algorithmic_management",
        "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 5,
-       "total_n": 1550,
+       "k": 6,
+       "total_n": 1877,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1425,33 +1217,33 @@
     {
      "moderator": "design",
      "label": "Design",
-     "QM_p": 0.06095,
+     "QM_p": 0.1929,
      "levels": [
       {
        "level": "cross_sectional",
        "label": "Cross-sectional survey",
-       "k": 2,
-       "total_n": 566,
-       "estimate_r": 0.3149,
-       "ci_lower": -0.2125,
-       "ci_upper": 0.7002
+       "k": 3,
+       "total_n": 893,
+       "estimate_r": 0.1117,
+       "ci_lower": -0.3553,
+       "ci_upper": 0.5341
       },
       {
        "level": "longitudinal",
        "label": "Longitudinal",
        "k": 3,
        "total_n": 984,
-       "estimate_r": -0.3294,
-       "ci_lower": -0.6548,
-       "ci_upper": 0.099
+       "estimate_r": -0.3292,
+       "ci_lower": -0.6778,
+       "ci_upper": 0.1403
       }
      ],
      "note": null
     }
    ],
    "warnings": [
-    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 4 of 5 samples, ryy for 4 of 5)."
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 5 of 6 samples, ryy for 5 of 6)."
    ]
   },
   {
@@ -1463,46 +1255,46 @@
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": true,
-   "k_studies": 4,
-   "k_samples": 4,
+   "k_studies": 5,
+   "k_samples": 5,
    "k_effects": 8,
-   "total_n": 888,
+   "total_n": 1435,
    "random_effects": {
-    "estimate_r": 0.4541,
-    "ci_lower": 0.1797,
-    "ci_upper": 0.6629,
-    "pi_lower": -0.1814,
-    "pi_upper": 0.822,
-    "p": 0.001836,
+    "estimate_r": 0.4557,
+    "ci_lower": 0.2685,
+    "ci_upper": 0.6098,
+    "pi_lower": -0.0213,
+    "pi_upper": 0.7637,
+    "p": 8.617e-06,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.4411,
-    "ci_lower": 0.0326,
-    "ci_upper": 0.8496,
-    "cr_lower": 0.0302,
-    "cr_upper": 0.852
+    "mean_r": 0.4613,
+    "ci_lower": 0.2277,
+    "ci_upper": 0.6949,
+    "cr_lower": 0.1819,
+    "cr_upper": 0.7408
    },
    "corrected": {
-    "mean_rho": 0.5214,
-    "ci_lower": 0.0783,
-    "ci_upper": 0.9646,
-    "cr_lower": 0.0771,
-    "cr_upper": 0.9657
+    "mean_rho": 0.5437,
+    "ci_lower": 0.2866,
+    "ci_upper": 0.8008,
+    "cr_lower": 0.2374,
+    "cr_upper": 0.8499
    },
    "heterogeneity": {
-    "I2": 95.1,
-    "tau": 0.3054,
-    "Q": 77.55,
-    "Q_df": 3,
-    "Q_p": 1.029e-16
+    "I2": 93.7,
+    "tau": 0.2374,
+    "Q": 64.46,
+    "Q_df": 4,
+    "Q_p": 3.343e-13
    },
    "publication_bias": {
     "egger_p": null,
     "trim_fill_k0": null,
     "trim_fill_estimate_r": null,
-    "note": "Not tested: k = 4 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
    },
    "moderators": [
     {
@@ -1522,8 +1314,8 @@
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 3,
-       "total_n": 650,
+       "k": 4,
+       "total_n": 1197,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1534,25 +1326,25 @@
     {
      "moderator": "ai_autonomy",
      "label": "Ai autonomy",
-     "QM_p": 0.2467,
+     "QM_p": 0.1437,
      "levels": [
       {
        "level": "moderate",
        "label": "Moderate",
        "k": 2,
        "total_n": 511,
-       "estimate_r": 0.3118,
-       "ci_lower": -0.082,
-       "ci_upper": 0.6213
+       "estimate_r": 0.3114,
+       "ci_lower": 0.0252,
+       "ci_upper": 0.5504
       },
       {
        "level": "unclear",
        "label": "Unclear",
-       "k": 2,
-       "total_n": 377,
-       "estimate_r": 0.581,
-       "ci_lower": 0.2464,
-       "ci_upper": 0.7919
+       "k": 3,
+       "total_n": 924,
+       "estimate_r": 0.5438,
+       "ci_lower": 0.3486,
+       "ci_upper": 0.6938
       }
      ],
      "note": null
@@ -1588,9 +1380,18 @@
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 547,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, predictive_decision_support, unclear. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "design",
@@ -1600,8 +1401,8 @@
       {
        "level": "cross_sectional",
        "label": "Cross-sectional survey",
-       "k": 3,
-       "total_n": 615,
+       "k": 4,
+       "total_n": 1162,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1621,52 +1422,405 @@
    ],
    "warnings": [
     "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 4 samples, ryy for 3 of 4)."
+    "4 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 5 samples, ryy for 3 of 5)."
    ]
   },
   {
-   "id": "ai_use_vs_no_ai__job_satisfaction",
+   "id": "ai_use_vs_no_ai__decision_quality",
    "predictor": "ai_use_vs_no_ai",
    "predictor_label": "AI use vs. no AI",
-   "outcome": "job_satisfaction",
-   "outcome_label": "Job satisfaction",
+   "outcome": "decision_quality",
+   "outcome_label": "Decision quality",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 4,
+   "k_samples": 5,
+   "k_effects": 8,
+   "total_n": 1729,
+   "random_effects": {
+    "estimate_r": 0.4871,
+    "ci_lower": 0.0168,
+    "ci_upper": 0.7809,
+    "pi_lower": -0.5982,
+    "pi_upper": 0.9419,
+    "p": 0.04299,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.2058,
+    "ci_lower": -0.2079,
+    "ci_upper": 0.6195,
+    "cr_lower": -0.2988,
+    "cr_upper": 0.7103
+   },
+   "corrected": null,
+   "heterogeneity": {
+    "I2": 98.5,
+    "tau": 0.5657,
+    "Q": 270.93,
+    "Q_df": 4,
+    "Q_p": 2.01e-57
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "in_the_loop",
+       "label": "Human-in-the-loop",
+       "k": 4,
+       "total_n": 555,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 1174,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: unclear. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 5,
+       "total_n": 1729,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": 0.3457,
+     "levels": [
+      {
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 3,
+       "total_n": 1682,
+       "estimate_r": 0.3322,
+       "ci_lower": -0.2963,
+       "ci_upper": 0.7599
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 2,
+       "total_n": 47,
+       "estimate_r": 0.7006,
+       "ci_lower": -0.0025,
+       "ci_upper": 0.9402
+      }
+     ],
+     "note": null
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 1,
+       "total_n": 35,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "field_experiment",
+       "label": "Field experiment",
+       "k": 3,
+       "total_n": 1682,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "lab_experiment",
+       "label": "Lab experiment",
+       "k": 1,
+       "total_n": 12,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: cross_sectional, lab_experiment. Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "3 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "No reliabilities reported: artifact corrections not applied."
+   ]
+  },
+  {
+   "id": "ai_use_vs_no_ai__trust_acceptance",
+   "predictor": "ai_use_vs_no_ai",
+   "predictor_label": "AI use vs. no AI",
+   "outcome": "trust_acceptance",
+   "outcome_label": "Trust & acceptance",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 3,
+   "k_samples": 5,
+   "k_effects": 9,
+   "total_n": 2627,
+   "random_effects": {
+    "estimate_r": -0.1549,
+    "ci_lower": -0.3342,
+    "ci_upper": 0.0352,
+    "pi_lower": -0.5487,
+    "pi_upper": 0.2951,
+    "p": 0.1098,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": -0.1551,
+    "ci_lower": -0.4115,
+    "ci_upper": 0.1013,
+    "cr_lower": -0.4649,
+    "cr_upper": 0.1547
+   },
+   "corrected": {
+    "mean_rho": -0.1744,
+    "ci_lower": -0.4592,
+    "ci_upper": 0.1105,
+    "cr_lower": -0.5185,
+    "cr_upper": 0.1697
+   },
+   "heterogeneity": {
+    "I2": 95.9,
+    "tau": 0.2136,
+    "Q": 100.74,
+    "Q_df": 4,
+    "Q_p": 6.83e-21
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 5 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "in_the_loop",
+       "label": "Human-in-the-loop",
+       "k": 3,
+       "total_n": 1411,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "over_the_loop",
+       "label": "Human-over-the-loop",
+       "k": 1,
+       "total_n": 800,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 416,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: over_the_loop, unclear. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "low",
+       "label": "Low",
+       "k": 3,
+       "total_n": 1411,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 1,
+       "total_n": 800,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 416,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: moderate, unclear. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 1,
+       "total_n": 400,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 1,
+       "total_n": 800,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 3,
+       "total_n": 1427,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, generative_ai_llm. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": 0.3919,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 2,
+       "total_n": 816,
+       "estimate_r": -0.038,
+       "ci_lower": -0.3838,
+       "ci_upper": 0.3173
+      },
+      {
+       "level": "lab_experiment",
+       "label": "Lab experiment",
+       "k": 2,
+       "total_n": 1400,
+       "estimate_r": -0.2577,
+       "ci_lower": -0.5564,
+       "ci_upper": 0.1
+      },
+      {
+       "level": "quasi_experiment",
+       "label": "Quasi-experiment",
+       "k": 1,
+       "total_n": 411,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: quasi_experiment."
+    }
+   ],
+   "warnings": [
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "No predictor reliabilities reported: corrected for unreliability in Y only.",
+    "3 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 0 of 5 samples, ryy for 2 of 5)."
+   ]
+  },
+  {
+   "id": "ai_usage_intensity__task_performance",
+   "predictor": "ai_usage_intensity",
+   "predictor_label": "AI usage intensity",
+   "outcome": "task_performance",
+   "outcome_label": "Task performance",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": true,
    "k_studies": 4,
    "k_samples": 4,
-   "k_effects": 7,
-   "total_n": 1760,
+   "k_effects": 4,
+   "total_n": 1385,
    "random_effects": {
-    "estimate_r": 0.1082,
-    "ci_lower": -0.0513,
-    "ci_upper": 0.2624,
-    "pi_lower": -0.2138,
-    "pi_upper": 0.4091,
-    "p": 0.1832,
+    "estimate_r": 0.4379,
+    "ci_lower": 0.1385,
+    "ci_upper": 0.6639,
+    "pi_lower": -0.2528,
+    "pi_upper": 0.8329,
+    "p": 0.005319,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.0362,
-    "ci_lower": -0.2211,
-    "ci_upper": 0.2934,
-    "cr_lower": -0.2167,
-    "cr_upper": 0.2891
+    "mean_r": 0.3196,
+    "ci_lower": -0.1596,
+    "ci_upper": 0.7988,
+    "cr_lower": -0.1672,
+    "cr_upper": 0.8064
    },
    "corrected": {
-    "mean_rho": 0.0378,
-    "ci_lower": -0.2456,
-    "ci_upper": 0.3212,
-    "cr_lower": -0.2409,
-    "cr_upper": 0.3165
+    "mean_rho": 0.3545,
+    "ci_lower": -0.1696,
+    "ci_upper": 0.8786,
+    "cr_lower": -0.1778,
+    "cr_upper": 0.8868
    },
    "heterogeneity": {
-    "I2": 87.8,
-    "tau": 0.1448,
-    "Q": 34.88,
+    "I2": 97.2,
+    "tau": 0.331,
+    "Q": 122.58,
     "Q_df": 3,
-    "Q_p": 1.289e-07
+    "Q_p": 2.151e-26
    },
    "publication_bias": {
     "egger_p": null,
@@ -1678,28 +1832,303 @@
     {
      "moderator": "topology",
      "label": "Topology",
-     "QM_p": 1.66e-08,
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 4,
+       "total_n": 1385,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 4,
+       "total_n": 1385,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 1,
+       "total_n": 541,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 3,
+       "total_n": 844,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: generative_ai_llm. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 4,
+       "total_n": 1385,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "4 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 2 of 4 samples, ryy for 2 of 4)."
+   ]
+  },
+  {
+   "id": "ai_perception_attitude__job_satisfaction",
+   "predictor": "ai_perception_attitude",
+   "predictor_label": "Perceptions of the AI",
+   "outcome": "job_satisfaction",
+   "outcome_label": "Job satisfaction",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 3,
+   "k_samples": 3,
+   "k_effects": 3,
+   "total_n": 1238,
+   "random_effects": {
+    "estimate_r": 0.4388,
+    "ci_lower": 0.3037,
+    "ci_upper": 0.5566,
+    "pi_lower": 0.1705,
+    "pi_upper": 0.6465,
+    "p": 4.309e-09,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.4447,
+    "ci_lower": 0.1729,
+    "ci_upper": 0.7165,
+    "cr_lower": 0.2524,
+    "cr_upper": 0.637
+   },
+   "corrected": {
+    "mean_rho": 0.4674,
+    "ci_lower": 0.1718,
+    "ci_upper": 0.7629,
+    "cr_lower": 0.2572,
+    "cr_upper": 0.6775
+   },
+   "heterogeneity": {
+    "I2": 87.2,
+    "tau": 0.1295,
+    "Q": 14.21,
+    "Q_df": 2,
+    "Q_p": 0.0008212
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 3 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 3,
+       "total_n": 1238,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 3,
+       "total_n": 1238,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 1,
+       "total_n": 332,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 1,
+       "total_n": 412,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 494,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, predictive_decision_support, unclear. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 3,
+       "total_n": 1238,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 2 of 3 samples, ryy for 2 of 3)."
+   ]
+  },
+  {
+   "id": "ai_usage_intensity__wellbeing_strain",
+   "predictor": "ai_usage_intensity",
+   "predictor_label": "AI usage intensity",
+   "outcome": "wellbeing_strain",
+   "outcome_label": "Strain (stress, burnout; higher = worse)",
+   "predictor_family": "ai",
+   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
+   "pooled": true,
+   "k_studies": 3,
+   "k_samples": 3,
+   "k_effects": 3,
+   "total_n": 1008,
+   "random_effects": {
+    "estimate_r": 0.3115,
+    "ci_lower": 0.168,
+    "ci_upper": 0.442,
+    "pi_lower": 0.0367,
+    "pi_upper": 0.5424,
+    "p": 3.474e-05,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.303,
+    "ci_lower": -0.0004,
+    "ci_upper": 0.6063,
+    "cr_lower": 0.0926,
+    "cr_upper": 0.5134
+   },
+   "corrected": {
+    "mean_rho": 0.3425,
+    "ci_lower": -0.0093,
+    "ci_upper": 0.6943,
+    "cr_lower": 0.0974,
+    "cr_upper": 0.5876
+   },
+   "heterogeneity": {
+    "I2": 83.4,
+    "tau": 0.1231,
+    "Q": 12.01,
+    "Q_df": 2,
+    "Q_p": 0.002466
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 3 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
      "levels": [
       {
        "level": "in_the_loop",
        "label": "Human-in-the-loop",
-       "k": 2,
-       "total_n": 720,
-       "estimate_r": 0.1964,
-       "ci_lower": 0.125,
-       "ci_upper": 0.2658
+       "k": 1,
+       "total_n": 360,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
       },
       {
-       "level": "on_the_loop",
-       "label": "Human-on-the-loop",
+       "level": "unclear",
+       "label": "Unclear",
        "k": 2,
-       "total_n": 1040,
-       "estimate_r": -0.0755,
-       "ci_lower": -0.1358,
-       "ci_upper": -0.0147
+       "total_n": 648,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
       }
      ],
-     "note": null
+     "note": "Level(s) with fewer than 2 samples excluded from the test: in_the_loop. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "ai_autonomy",
@@ -1709,8 +2138,168 @@
       {
        "level": "moderate",
        "label": "Moderate",
-       "k": 4,
-       "total_n": 1760,
+       "k": 1,
+       "total_n": 360,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 2,
+       "total_n": 648,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: moderate. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 1,
+       "total_n": 360,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 2,
+       "total_n": 648,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: generative_ai_llm. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "design",
+     "label": "Design",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "cross_sectional",
+       "label": "Cross-sectional survey",
+       "k": 2,
+       "total_n": 648,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "longitudinal",
+       "label": "Longitudinal",
+       "k": 1,
+       "total_n": 360,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: longitudinal. Not tested: fewer than two levels have at least 2 samples."
+    }
+   ],
+   "warnings": [
+    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 2 of 3 samples, ryy for 2 of 3)."
+   ]
+  },
+  {
+   "id": "ai_use_vs_no_ai__job_satisfaction",
+   "predictor": "ai_use_vs_no_ai",
+   "predictor_label": "AI use vs. no AI",
+   "outcome": "job_satisfaction",
+   "outcome_label": "Job satisfaction",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": true,
+   "k_studies": 3,
+   "k_samples": 3,
+   "k_effects": 6,
+   "total_n": 759,
+   "random_effects": {
+    "estimate_r": 0.1955,
+    "ci_lower": 0.1258,
+    "ci_upper": 0.2633,
+    "pi_lower": 0.1258,
+    "pi_upper": 0.2633,
+    "p": 5.832e-08,
+    "ci_level": 95,
+    "pi_level": 95
+   },
+   "bare_bones": {
+    "mean_r": 0.1956,
+    "ci_lower": 0.1129,
+    "ci_upper": 0.2784,
+    "cr_lower": 0.1956,
+    "cr_upper": 0.1956
+   },
+   "corrected": {
+    "mean_rho": 0.2274,
+    "ci_lower": 0.1542,
+    "ci_upper": 0.3007,
+    "cr_lower": 0.2274,
+    "cr_upper": 0.2274
+   },
+   "heterogeneity": {
+    "I2": 0,
+    "tau": 0,
+    "Q": 0.6,
+    "Q_df": 2,
+    "Q_p": 0.74
+   },
+   "publication_bias": {
+    "egger_p": null,
+    "trim_fill_k0": null,
+    "trim_fill_estimate_r": null,
+    "note": "Not tested: k = 3 is below the minimum of 10 samples for funnel-plot asymmetry tests."
+   },
+   "moderators": [
+    {
+     "moderator": "topology",
+     "label": "Topology",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "in_the_loop",
+       "label": "Human-in-the-loop",
+       "k": 2,
+       "total_n": 720,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "on_the_loop",
+       "label": "Human-on-the-loop",
+       "k": 1,
+       "total_n": 39,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: on_the_loop. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 3,
+       "total_n": 759,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1731,18 +2320,9 @@
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
-      },
-      {
-       "level": "predictive_decision_support",
-       "label": "Predictive decision support",
-       "k": 1,
-       "total_n": 1001,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "design",
@@ -1752,8 +2332,8 @@
       {
        "level": "field_experiment",
        "label": "Field experiment",
-       "k": 2,
-       "total_n": 1321,
+       "k": 1,
+       "total_n": 320,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1777,57 +2357,57 @@
        "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: longitudinal, quasi_experiment. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: field_experiment, longitudinal, quasi_experiment. Not tested: fewer than two levels have at least 2 samples."
     }
    ],
    "warnings": [
     "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "4 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 1 of 4 samples, ryy for 3 of 4)."
+    "3 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 1 of 3 samples, ryy for 2 of 3)."
    ]
   },
   {
-   "id": "ai_perception_attitude__job_satisfaction",
-   "predictor": "ai_perception_attitude",
-   "predictor_label": "Perceptions of the AI",
-   "outcome": "job_satisfaction",
-   "outcome_label": "Job satisfaction",
+   "id": "ai_use_vs_no_ai__other",
+   "predictor": "ai_use_vs_no_ai",
+   "predictor_label": "AI use vs. no AI",
+   "outcome": "other",
+   "outcome_label": "Other",
    "predictor_family": "ai",
-   "outcome_note": null,
+   "outcome_note": "Mixed outcomes that fit no other category (e.g. prosocial behaviour, job crafting, deviance, career growth). The pooled value averages unlike constructs; do not read it as one effect.",
    "pooled": true,
    "k_studies": 3,
    "k_samples": 3,
-   "k_effects": 3,
-   "total_n": 1257,
+   "k_effects": 6,
+   "total_n": 335,
    "random_effects": {
-    "estimate_r": 0.286,
-    "ci_lower": 0.0067,
-    "ci_upper": 0.5238,
-    "pi_lower": -0.2659,
-    "pi_upper": 0.6967,
-    "p": 0.04491,
+    "estimate_r": 0.4086,
+    "ci_lower": 0.0354,
+    "ci_upper": 0.6817,
+    "pi_lower": -0.3188,
+    "pi_upper": 0.8331,
+    "p": 0.03283,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.2818,
-    "ci_lower": -0.3203,
-    "ci_upper": 0.884,
-    "cr_lower": -0.1673,
-    "cr_upper": 0.7309
+    "mean_r": 0.3626,
+    "ci_lower": -0.3562,
+    "ci_upper": 1.0814,
+    "cr_lower": -0.1602,
+    "cr_upper": 0.8855
    },
    "corrected": {
-    "mean_rho": 0.3012,
-    "ci_lower": -0.3396,
-    "ci_upper": 0.942,
-    "cr_lower": -0.1767,
-    "cr_upper": 0.7791
+    "mean_rho": 0.391,
+    "ci_lower": -0.3841,
+    "ci_upper": 1.1661,
+    "cr_lower": -0.1728,
+    "cr_upper": 0.9548
    },
    "heterogeneity": {
-    "I2": 96.2,
-    "tau": 0.2491,
-    "Q": 57.72,
+    "I2": 91.2,
+    "tau": 0.3327,
+    "Q": 29.61,
     "Q_df": 2,
-    "Q_p": 2.92e-13
+    "Q_p": 3.718e-07
    },
    "publication_bias": {
     "egger_p": null,
@@ -1842,44 +2422,19 @@
      "QM_p": null,
      "levels": [
       {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 3,
-       "total_n": 1257,
+       "level": "in_the_loop",
+       "label": "Human-in-the-loop",
+       "k": 1,
+       "total_n": 120,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
-      }
-     ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_autonomy",
-     "label": "Ai autonomy",
-     "QM_p": null,
-     "levels": [
+      },
       {
-       "level": "unclear",
-       "label": "Unclear",
-       "k": 3,
-       "total_n": 1257,
-       "estimate_r": null,
-       "ci_lower": null,
-       "ci_upper": null
-      }
-     ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
-    },
-    {
-     "moderator": "ai_system_type",
-     "label": "Ai system type",
-     "QM_p": null,
-     "levels": [
-      {
-       "level": "algorithmic_management",
-       "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 2,
-       "total_n": 763,
+       "level": "on_the_loop",
+       "label": "Human-on-the-loop",
+       "k": 1,
+       "total_n": 39,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1888,7 +2443,33 @@
        "level": "unclear",
        "label": "Unclear",
        "k": 1,
-       "total_n": 494,
+       "total_n": 176,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: in_the_loop, on_the_loop, unclear. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
+     "moderator": "ai_autonomy",
+     "label": "Ai autonomy",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 2,
+       "total_n": 159,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "unclear",
+       "label": "Unclear",
+       "k": 1,
+       "total_n": 176,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1897,6 +2478,41 @@
      "note": "Level(s) with fewer than 2 samples excluded from the test: unclear. Not tested: fewer than two levels have at least 2 samples."
     },
     {
+     "moderator": "ai_system_type",
+     "label": "Ai system type",
+     "QM_p": null,
+     "levels": [
+      {
+       "level": "algorithmic_management",
+       "label": "Algorithmic management (computer-based; AI not confirmed)",
+       "k": 1,
+       "total_n": 176,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 1,
+       "total_n": 39,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 1,
+       "total_n": 120,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      }
+     ],
+     "note": "Level(s) with fewer than 2 samples excluded from the test: algorithmic_management, generative_ai_llm, predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
+    },
+    {
      "moderator": "design",
      "label": "Design",
      "QM_p": null,
@@ -1904,8 +2520,17 @@
       {
        "level": "cross_sectional",
        "label": "Cross-sectional survey",
-       "k": 2,
-       "total_n": 826,
+       "k": 1,
+       "total_n": 120,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "lab_experiment",
+       "label": "Lab experiment",
+       "k": 1,
+       "total_n": 176,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -1914,62 +2539,64 @@
        "level": "longitudinal",
        "label": "Longitudinal",
        "k": 1,
-       "total_n": 431,
+       "total_n": 39,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: longitudinal. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: cross_sectional, lab_experiment, longitudinal. Not tested: fewer than two levels have at least 2 samples."
     }
    ],
    "warnings": [
-    "3 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 2 of 3 samples, ryy for 1 of 3)."
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "No predictor reliabilities reported: corrected for unreliability in Y only.",
+    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 0 of 3 samples, ryy for 1 of 3)."
    ]
   },
   {
-   "id": "algorithmic_management__other",
-   "predictor": "algorithmic_management",
-   "predictor_label": "Algorithmic management (computer-based; AI not confirmed)",
-   "outcome": "other",
-   "outcome_label": "Other",
-   "predictor_family": "algorithmic_management",
-   "outcome_note": null,
+   "id": "ai_use_vs_no_ai__wellbeing_strain",
+   "predictor": "ai_use_vs_no_ai",
+   "predictor_label": "AI use vs. no AI",
+   "outcome": "wellbeing_strain",
+   "outcome_label": "Strain (stress, burnout; higher = worse)",
+   "predictor_family": "ai",
+   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
    "pooled": true,
    "k_studies": 3,
    "k_samples": 3,
    "k_effects": 8,
-   "total_n": 2228,
+   "total_n": 1147,
    "random_effects": {
-    "estimate_r": 0.4092,
-    "ci_lower": 0.1281,
-    "ci_upper": 0.6295,
-    "pi_lower": -0.1702,
-    "pi_upper": 0.7784,
-    "p": 0.005346,
+    "estimate_r": 0.1243,
+    "ci_lower": 0.0667,
+    "ci_upper": 0.1811,
+    "pi_lower": 0.0665,
+    "pi_upper": 0.1812,
+    "p": 2.569e-05,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.4683,
-    "ci_lower": -0.0314,
-    "ci_upper": 0.968,
-    "cr_lower": 0.0928,
-    "cr_upper": 0.8438
+    "mean_r": 0.1237,
+    "ci_lower": -0.01,
+    "ci_upper": 0.2575,
+    "cr_lower": 0.0892,
+    "cr_upper": 0.1583
    },
    "corrected": {
-    "mean_rho": 0.5017,
-    "ci_lower": -0.0401,
-    "ci_upper": 1.0435,
-    "cr_lower": 0.0945,
-    "cr_upper": 0.9089
+    "mean_rho": 0.1394,
+    "ci_lower": -0.0113,
+    "ci_upper": 0.2901,
+    "cr_lower": 0.1005,
+    "cr_upper": 0.1784
    },
    "heterogeneity": {
-    "I2": 98,
-    "tau": 0.2673,
-    "Q": 89.17,
+    "I2": 0.1,
+    "tau": 0.0022,
+    "Q": 2.07,
     "Q_df": 2,
-    "Q_p": 4.341e-20
+    "Q_p": 0.3546
    },
    "publication_bias": {
     "egger_p": null,
@@ -1984,16 +2611,25 @@
      "QM_p": null,
      "levels": [
       {
+       "level": "on_the_loop",
+       "label": "Human-on-the-loop",
+       "k": 1,
+       "total_n": 39,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
        "level": "unclear",
        "label": "Unclear",
-       "k": 3,
-       "total_n": 2228,
+       "k": 2,
+       "total_n": 1108,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: on_the_loop. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "ai_autonomy",
@@ -2001,16 +2637,25 @@
      "QM_p": null,
      "levels": [
       {
+       "level": "moderate",
+       "label": "Moderate",
+       "k": 1,
+       "total_n": 39,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
        "level": "unclear",
        "label": "Unclear",
-       "k": 3,
-       "total_n": 2228,
+       "k": 2,
+       "total_n": 1108,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: moderate. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "ai_system_type",
@@ -2018,16 +2663,25 @@
      "QM_p": null,
      "levels": [
       {
-       "level": "algorithmic_management",
-       "label": "Algorithmic management (computer-based; AI not confirmed)",
-       "k": 3,
-       "total_n": 2228,
+       "level": "generative_ai_llm",
+       "label": "Generative ai llm",
+       "k": 2,
+       "total_n": 731,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "predictive_decision_support",
+       "label": "Predictive decision support",
+       "k": 1,
+       "total_n": 416,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: predictive_decision_support. Not tested: fewer than two levels have at least 2 samples."
     },
     {
      "moderator": "design",
@@ -2037,8 +2691,17 @@
       {
        "level": "cross_sectional",
        "label": "Cross-sectional survey",
-       "k": 2,
-       "total_n": 1541,
+       "k": 1,
+       "total_n": 416,
+       "estimate_r": null,
+       "ci_lower": null,
+       "ci_upper": null
+      },
+      {
+       "level": "lab_experiment",
+       "label": "Lab experiment",
+       "k": 1,
+       "total_n": 692,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
@@ -2047,18 +2710,19 @@
        "level": "longitudinal",
        "label": "Longitudinal",
        "k": 1,
-       "total_n": 687,
+       "total_n": 39,
        "estimate_r": null,
        "ci_lower": null,
        "ci_upper": null
       }
      ],
-     "note": "Level(s) with fewer than 2 samples excluded from the test: longitudinal. Not tested: fewer than two levels have at least 2 samples."
+     "note": "Level(s) with fewer than 2 samples excluded from the test: cross_sectional, lab_experiment, longitudinal. Not tested: fewer than two levels have at least 2 samples."
     }
    ],
    "warnings": [
-    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "1 missing reliability imputed with the sample-size-weighted mean of the observed values (rxx reported for 3 of 3 samples, ryy for 2 of 3)."
+    "3 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "No predictor reliabilities reported: corrected for unreliability in Y only.",
+    "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 0 of 3 samples, ryy for 1 of 3)."
    ]
   },
   {
@@ -2072,38 +2736,38 @@
    "pooled": true,
    "k_studies": 3,
    "k_samples": 3,
-   "k_effects": 5,
+   "k_effects": 6,
    "total_n": 26804,
    "random_effects": {
-    "estimate_r": -0.0783,
-    "ci_lower": -0.4187,
-    "ci_upper": 0.2814,
-    "pi_lower": -0.6647,
-    "pi_upper": 0.5679,
-    "p": 0.6759,
+    "estimate_r": -0.0929,
+    "ci_lower": -0.4159,
+    "ci_upper": 0.251,
+    "pi_lower": -0.6523,
+    "pi_upper": 0.532,
+    "p": 0.6016,
     "ci_level": 95,
     "pi_level": 95
    },
    "bare_bones": {
-    "mean_r": 0.0429,
-    "ci_lower": -0.0794,
-    "ci_upper": 0.1651,
-    "cr_lower": -0.0478,
-    "cr_upper": 0.1335
+    "mean_r": 0.0427,
+    "ci_lower": -0.0781,
+    "ci_upper": 0.1634,
+    "cr_lower": -0.0468,
+    "cr_upper": 0.1321
    },
    "corrected": {
-    "mean_rho": 0.0501,
-    "ci_lower": -0.0926,
-    "ci_upper": 0.1928,
-    "cr_lower": -0.0557,
-    "cr_upper": 0.1559
+    "mean_rho": 0.0497,
+    "ci_lower": -0.0906,
+    "ci_upper": 0.19,
+    "cr_lower": -0.0543,
+    "cr_upper": 0.1536
    },
    "heterogeneity": {
-    "I2": 96.7,
-    "tau": 0.3175,
-    "Q": 47.44,
+    "I2": 96.4,
+    "tau": 0.3012,
+    "Q": 46.39,
     "Q_df": 2,
-    "Q_p": 5.007e-11
+    "Q_p": 8.437e-11
    },
    "publication_bias": {
     "egger_p": null,
@@ -2182,7 +2846,7 @@
     }
    ],
    "warnings": [
-    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
     "2 missing reliabilities imputed with the sample-size-weighted mean of the observed values (rxx reported for 2 of 3 samples, ryy for 2 of 3)."
    ]
   },
@@ -2198,14 +2862,14 @@
    "k_studies": 2,
    "k_samples": 2,
    "k_effects": 2,
-   "total_n": 925,
+   "total_n": 593,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.3536,
-    "ci_lower": -2.2229,
-    "ci_upper": 2.9301,
-    "cr_lower": -0.5201,
-    "cr_upper": 1.2272
+    "mean_r": 0.1767,
+    "ci_lower": -0.1797,
+    "ci_upper": 0.5332,
+    "cr_lower": 0.1767,
+    "cr_upper": 0.1767
    },
    "corrected": null,
    "heterogeneity": null,
@@ -2222,19 +2886,19 @@
    "outcome": "other",
    "outcome_label": "Other",
    "predictor_family": "ai",
-   "outcome_note": null,
+   "outcome_note": "Mixed outcomes that fit no other category (e.g. prosocial behaviour, job crafting, deviance, career growth). The pooled value averages unlike constructs; do not read it as one effect.",
    "pooled": false,
    "k_studies": 2,
    "k_samples": 2,
    "k_effects": 4,
-   "total_n": 677,
+   "total_n": 596,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.2431,
-    "ci_lower": -0.9826,
-    "ci_upper": 1.4687,
-    "cr_lower": -0.1461,
-    "cr_upper": 0.6322
+    "mean_r": -0.1163,
+    "ci_lower": -5.3048,
+    "ci_upper": 5.0722,
+    "cr_lower": -1.8849,
+    "cr_upper": 1.6522
    },
    "corrected": null,
    "heterogeneity": null,
@@ -2246,31 +2910,32 @@
    ]
   },
   {
-   "id": "ai_autonomy_level__task_performance",
-   "predictor": "ai_autonomy_level",
-   "predictor_label": "AI autonomy level",
-   "outcome": "task_performance",
-   "outcome_label": "Task performance",
+   "id": "ai_perception_attitude__decision_quality",
+   "predictor": "ai_perception_attitude",
+   "predictor_label": "Perceptions of the AI",
+   "outcome": "decision_quality",
+   "outcome_label": "Decision quality",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 2,
    "k_samples": 2,
-   "k_effects": 2,
-   "total_n": 240,
+   "k_effects": 5,
+   "total_n": 687,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.6811,
-    "ci_lower": -0.0626,
-    "ci_upper": 1.4249,
-    "cr_lower": 0.4761,
-    "cr_upper": 0.8862
+    "mean_r": 0.3403,
+    "ci_lower": -0.5846,
+    "ci_upper": 1.2651,
+    "cr_lower": 0.0597,
+    "cr_upper": 0.6208
    },
    "corrected": null,
    "heterogeneity": null,
    "publication_bias": null,
    "moderators": [],
    "warnings": [
+    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
     "k = 2: too few samples for artifact corrections, random-effects pooling, heterogeneity, publication-bias or moderator tests."
    ]
   },
@@ -2289,11 +2954,11 @@
    "total_n": 854,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.3002,
-    "ci_lower": -0.5172,
-    "ci_upper": 1.1176,
-    "cr_lower": 0.0552,
-    "cr_upper": 0.5451
+    "mean_r": 0.2799,
+    "ci_lower": -0.2359,
+    "ci_upper": 0.7957,
+    "cr_lower": 0.1689,
+    "cr_upper": 0.3909
    },
    "corrected": null,
    "heterogeneity": null,
@@ -2305,91 +2970,31 @@
    ]
   },
   {
-   "id": "ai_usage_intensity__wellbeing_strain",
+   "id": "ai_usage_intensity__trust_acceptance",
    "predictor": "ai_usage_intensity",
    "predictor_label": "AI usage intensity",
-   "outcome": "wellbeing_strain",
-   "outcome_label": "Strain (stress, burnout; higher = worse)",
-   "predictor_family": "ai",
-   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
-   "pooled": false,
-   "k_studies": 2,
-   "k_samples": 2,
-   "k_effects": 2,
-   "total_n": 660,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.0245,
-    "ci_lower": -2.9791,
-    "ci_upper": 3.0281,
-    "cr_lower": -0.9903,
-    "cr_upper": 1.0393
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "k = 2: too few samples for artifact corrections, random-effects pooling, heterogeneity, publication-bias or moderator tests."
-   ]
-  },
-  {
-   "id": "ai_use_vs_no_ai__other",
-   "predictor": "ai_use_vs_no_ai",
-   "predictor_label": "AI use vs. no AI",
-   "outcome": "other",
-   "outcome_label": "Other",
+   "outcome": "trust_acceptance",
+   "outcome_label": "Trust & acceptance",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 2,
    "k_samples": 2,
-   "k_effects": 4,
-   "total_n": 215,
+   "k_effects": 2,
+   "total_n": 889,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.1895,
-    "ci_lower": -0.5403,
-    "ci_upper": 0.9193,
-    "cr_lower": 0.1895,
-    "cr_upper": 0.1895
+    "mean_r": 0.1477,
+    "ci_lower": -0.7966,
+    "ci_upper": 1.092,
+    "cr_lower": -0.1425,
+    "cr_upper": 0.4378
    },
    "corrected": null,
    "heterogeneity": null,
    "publication_bias": null,
    "moderators": [],
    "warnings": [
-    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "k = 2: too few samples for artifact corrections, random-effects pooling, heterogeneity, publication-bias or moderator tests."
-   ]
-  },
-  {
-   "id": "ai_use_vs_no_ai__wellbeing_strain",
-   "predictor": "ai_use_vs_no_ai",
-   "predictor_label": "AI use vs. no AI",
-   "outcome": "wellbeing_strain",
-   "outcome_label": "Strain (stress, burnout; higher = worse)",
-   "predictor_family": "ai",
-   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
-   "pooled": false,
-   "k_studies": 2,
-   "k_samples": 2,
-   "k_effects": 5,
-   "total_n": 455,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.1771,
-    "ci_lower": -0.6883,
-    "ci_upper": 1.0424,
-    "cr_lower": -0.0426,
-    "cr_upper": 0.3967
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "2 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
     "k = 2: too few samples for artifact corrections, random-effects pooling, heterogeneity, publication-bias or moderator tests."
    ]
   },
@@ -2405,14 +3010,14 @@
    "k_studies": 2,
    "k_samples": 2,
    "k_effects": 5,
-   "total_n": 757,
+   "total_n": 832,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": -0.4746,
-    "ci_lower": -2.1737,
-    "ci_upper": 1.2245,
-    "cr_lower": -1.0435,
-    "cr_upper": 0.0943
+    "mean_r": -0.518,
+    "ci_lower": -1.5119,
+    "ci_upper": 0.4759,
+    "cr_lower": -0.84,
+    "cr_upper": -0.196
    },
    "corrected": null,
    "heterogeneity": null,
@@ -2424,51 +3029,21 @@
    ]
   },
   {
-   "id": "human_oversight_level__trust_acceptance",
-   "predictor": "human_oversight_level",
-   "predictor_label": "Human oversight level",
-   "outcome": "trust_acceptance",
-   "outcome_label": "Trust & acceptance",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": false,
-   "k_studies": 2,
-   "k_samples": 2,
-   "k_effects": 3,
-   "total_n": 583,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.4634,
-    "ci_lower": -0.1454,
-    "ci_upper": 1.0722,
-    "cr_lower": 0.3105,
-    "cr_upper": 0.6163
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
-    "k = 2: too few samples for artifact corrections, random-effects pooling, heterogeneity, publication-bias or moderator tests."
-   ]
-  },
-  {
-   "id": "ai_autonomy_level__trust_acceptance",
+   "id": "ai_autonomy_level__perceived_autonomy",
    "predictor": "ai_autonomy_level",
    "predictor_label": "AI autonomy level",
-   "outcome": "trust_acceptance",
-   "outcome_label": "Trust & acceptance",
+   "outcome": "perceived_autonomy",
+   "outcome_label": "Perceived autonomy",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 1,
    "k_samples": 1,
    "k_effects": 1,
-   "total_n": 348,
+   "total_n": 99,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.24,
+    "mean_r": 0.2619,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2483,50 +3058,21 @@
    ]
   },
   {
-   "id": "ai_autonomy_level__wellbeing_strain",
+   "id": "ai_autonomy_level__task_performance",
    "predictor": "ai_autonomy_level",
    "predictor_label": "AI autonomy level",
-   "outcome": "wellbeing_strain",
-   "outcome_label": "Strain (stress, burnout; higher = worse)",
-   "predictor_family": "ai",
-   "outcome_note": "Scored as strain: a positive r means more stress or burnout (less well-being).",
-   "pooled": false,
-   "k_studies": 1,
-   "k_samples": 1,
-   "k_effects": 1,
-   "total_n": 348,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.33,
-    "ci_lower": null,
-    "ci_upper": null,
-    "cr_lower": null,
-    "cr_upper": null
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
-   ]
-  },
-  {
-   "id": "ai_perception_attitude__decision_quality",
-   "predictor": "ai_perception_attitude",
-   "predictor_label": "Perceptions of the AI",
-   "outcome": "decision_quality",
-   "outcome_label": "Decision quality",
+   "outcome": "task_performance",
+   "outcome_label": "Task performance",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 1,
    "k_samples": 1,
    "k_effects": 1,
-   "total_n": 527,
+   "total_n": 120,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.38,
+    "mean_r": 0.7366,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2547,15 +3093,15 @@
    "outcome": "other",
    "outcome_label": "Other",
    "predictor_family": "ai",
-   "outcome_note": null,
+   "outcome_note": "Mixed outcomes that fit no other category (e.g. prosocial behaviour, job crafting, deviance, career growth). The pooled value averages unlike constructs; do not read it as one effect.",
    "pooled": false,
    "k_studies": 1,
    "k_samples": 1,
-   "k_effects": 1,
-   "total_n": 431,
+   "k_effects": 3,
+   "total_n": 345,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.15,
+    "mean_r": 0.4077,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2566,6 +3112,7 @@
    "publication_bias": null,
    "moderators": [],
    "warnings": [
+    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
     "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
    ]
   },
@@ -2599,21 +3146,51 @@
    ]
   },
   {
-   "id": "ai_usage_intensity__decision_quality",
+   "id": "ai_perception_attitude__turnover_intention",
+   "predictor": "ai_perception_attitude",
+   "predictor_label": "Perceptions of the AI",
+   "outcome": "turnover_intention",
+   "outcome_label": "Turnover intention",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": false,
+   "k_studies": 1,
+   "k_samples": 1,
+   "k_effects": 2,
+   "total_n": 110,
+   "random_effects": null,
+   "bare_bones": {
+    "mean_r": -0.225,
+    "ci_lower": null,
+    "ci_upper": null,
+    "cr_lower": null,
+    "cr_upper": null
+   },
+   "corrected": null,
+   "heterogeneity": null,
+   "publication_bias": null,
+   "moderators": [],
+   "warnings": [
+    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
+   ]
+  },
+  {
+   "id": "ai_usage_intensity__perceived_autonomy",
    "predictor": "ai_usage_intensity",
    "predictor_label": "AI usage intensity",
-   "outcome": "decision_quality",
-   "outcome_label": "Decision quality",
+   "outcome": "perceived_autonomy",
+   "outcome_label": "Perceived autonomy",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 1,
    "k_samples": 1,
    "k_effects": 1,
-   "total_n": 327,
+   "total_n": 424,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.746,
+    "mean_r": 0.373,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2628,79 +3205,21 @@
    ]
   },
   {
-   "id": "ai_usage_intensity__other",
-   "predictor": "ai_usage_intensity",
-   "predictor_label": "AI usage intensity",
-   "outcome": "other",
-   "outcome_label": "Other",
+   "id": "ai_use_vs_no_ai__perceived_autonomy",
+   "predictor": "ai_use_vs_no_ai",
+   "predictor_label": "AI use vs. no AI",
+   "outcome": "perceived_autonomy",
+   "outcome_label": "Perceived autonomy",
    "predictor_family": "ai",
    "outcome_note": null,
    "pooled": false,
    "k_studies": 1,
    "k_samples": 1,
    "k_effects": 1,
-   "total_n": 300,
+   "total_n": 692,
    "random_effects": null,
    "bare_bones": {
-    "mean_r": 0.138,
-    "ci_lower": null,
-    "ci_upper": null,
-    "cr_lower": null,
-    "cr_upper": null
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
-   ]
-  },
-  {
-   "id": "ai_usage_intensity__task_performance",
-   "predictor": "ai_usage_intensity",
-   "predictor_label": "AI usage intensity",
-   "outcome": "task_performance",
-   "outcome_label": "Task performance",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": false,
-   "k_studies": 1,
-   "k_samples": 1,
-   "k_effects": 1,
-   "total_n": 541,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.007,
-    "ci_lower": null,
-    "ci_upper": null,
-    "cr_lower": null,
-    "cr_upper": null
-   },
-   "corrected": null,
-   "heterogeneity": null,
-   "publication_bias": null,
-   "moderators": [],
-   "warnings": [
-    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
-   ]
-  },
-  {
-   "id": "ai_usage_intensity__trust_acceptance",
-   "predictor": "ai_usage_intensity",
-   "predictor_label": "AI usage intensity",
-   "outcome": "trust_acceptance",
-   "outcome_label": "Trust & acceptance",
-   "predictor_family": "ai",
-   "outcome_note": null,
-   "pooled": false,
-   "k_studies": 1,
-   "k_samples": 1,
-   "k_effects": 1,
-   "total_n": 541,
-   "random_effects": null,
-   "bare_bones": {
-    "mean_r": 0.088,
+    "mean_r": -0.4919,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2744,6 +3263,36 @@
    ]
   },
   {
+   "id": "human_oversight_level__other",
+   "predictor": "human_oversight_level",
+   "predictor_label": "Human oversight level",
+   "outcome": "other",
+   "outcome_label": "Other",
+   "predictor_family": "ai",
+   "outcome_note": "Mixed outcomes that fit no other category (e.g. prosocial behaviour, job crafting, deviance, career growth). The pooled value averages unlike constructs; do not read it as one effect.",
+   "pooled": false,
+   "k_studies": 1,
+   "k_samples": 1,
+   "k_effects": 2,
+   "total_n": 345,
+   "random_effects": null,
+   "bare_bones": {
+    "mean_r": 0.423,
+    "ci_lower": null,
+    "ci_upper": null,
+    "cr_lower": null,
+    "cr_upper": null
+   },
+   "corrected": null,
+   "heterogeneity": null,
+   "publication_bias": null,
+   "moderators": [],
+   "warnings": [
+    "1 sample(s) reported several effects for this relationship; they were averaged within sample before pooling.",
+    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
+   ]
+  },
+  {
    "id": "human_oversight_level__task_performance",
    "predictor": "human_oversight_level",
    "predictor_label": "Human oversight level",
@@ -2759,6 +3308,93 @@
    "random_effects": null,
    "bare_bones": {
     "mean_r": 0.46,
+    "ci_lower": null,
+    "ci_upper": null,
+    "cr_lower": null,
+    "cr_upper": null
+   },
+   "corrected": null,
+   "heterogeneity": null,
+   "publication_bias": null,
+   "moderators": [],
+   "warnings": [
+    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
+   ]
+  },
+  {
+   "id": "human_oversight_level__trust_acceptance",
+   "predictor": "human_oversight_level",
+   "predictor_label": "Human oversight level",
+   "outcome": "trust_acceptance",
+   "outcome_label": "Trust & acceptance",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": false,
+   "k_studies": 1,
+   "k_samples": 1,
+   "k_effects": 1,
+   "total_n": 238,
+   "random_effects": null,
+   "bare_bones": {
+    "mean_r": 0.52,
+    "ci_lower": null,
+    "ci_upper": null,
+    "cr_lower": null,
+    "cr_upper": null
+   },
+   "corrected": null,
+   "heterogeneity": null,
+   "publication_bias": null,
+   "moderators": [],
+   "warnings": [
+    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
+   ]
+  },
+  {
+   "id": "other__decision_quality",
+   "predictor": "other",
+   "predictor_label": "Other",
+   "outcome": "decision_quality",
+   "outcome_label": "Decision quality",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": false,
+   "k_studies": 1,
+   "k_samples": 1,
+   "k_effects": 1,
+   "total_n": 12,
+   "random_effects": null,
+   "bare_bones": {
+    "mean_r": 0.4886,
+    "ci_lower": null,
+    "ci_upper": null,
+    "cr_lower": null,
+    "cr_upper": null
+   },
+   "corrected": null,
+   "heterogeneity": null,
+   "publication_bias": null,
+   "moderators": [],
+   "warnings": [
+    "k = 1: a single sample; nothing can be pooled. mean_r is that sample's r."
+   ]
+  },
+  {
+   "id": "other__trust_acceptance",
+   "predictor": "other",
+   "predictor_label": "Other",
+   "outcome": "trust_acceptance",
+   "outcome_label": "Trust & acceptance",
+   "predictor_family": "ai",
+   "outcome_note": null,
+   "pooled": false,
+   "k_studies": 1,
+   "k_samples": 1,
+   "k_effects": 1,
+   "total_n": 288,
+   "random_effects": null,
+   "bare_bones": {
+    "mean_r": -0.18,
     "ci_lower": null,
     "ci_upper": null,
     "cr_lower": null,
@@ -2828,6 +3464,32 @@
    ]
   },
   {
+   "study_id": "10.63544/jbii.v5i4.220",
+   "title": "The Impact of AI-Enabled HRM Practices on Employee Work Engagement: The Moderating Role of Employee Digital Literacy",
+   "first_author": "Asif, Muhammad",
+   "authors": "Asif, Muhammad; Khan, Muhammad Azizullah",
+   "year": 2026,
+   "journal": "Journal of Business Insight and Innovation",
+   "doi": "10.63544/jbii.v5i4.220",
+   "url": "https://doi.org/10.63544/jbii.v5i4.220",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    412
+   ],
+   "k_effects": 1,
+   "predictors": [
+    "ai_perception_attitude"
+   ],
+   "outcomes": [
+    "job_satisfaction"
+   ]
+  },
+  {
    "study_id": "10.3389/fieng.2026.1823739",
    "title": "Algorithmic management from the perspective of managers: investigating the influence of system, organizational, and task characteristics on managers supported by intelligent systems",
    "first_author": "Burgert, Florens",
@@ -2880,6 +3542,33 @@
    "outcomes": [
     "trust_acceptance",
     "wellbeing_strain"
+   ]
+  },
+  {
+   "study_id": "10.2139/ssrn.6246347",
+   "title": "Does Generative AI Narrow Education-Based Productivity Gaps? Evidence from a Randomized Experiment",
+   "first_author": "Cruces, Guillermo",
+   "authors": "Cruces, Guillermo; MEIJIDE, DIEGO FERNÁNDEZ; Galiani, Sebastián; Gálvez, Ramiro H.; Lombardi, María Cristina",
+   "year": 2026,
+   "journal": "SSRN Electronic Journal",
+   "doi": "10.2139/ssrn.6246347",
+   "url": "https://doi.org/10.2139/ssrn.6246347",
+   "designs": [
+    "field_experiment"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    1174
+   ],
+   "k_effects": 10,
+   "predictors": [
+    "ai_use_vs_no_ai"
+   ],
+   "outcomes": [
+    "decision_quality",
+    "task_performance"
    ]
   },
   {
@@ -2964,6 +3653,34 @@
    ]
   },
   {
+   "study_id": "10.3389/fsoc.2026.1754294",
+   "title": "Social and familial implications of algorithmic conflict management in hybrid work environments “a study of AI-driven fairness and trust in UAE organizations”",
+   "first_author": "Fouda, Basma Mortada",
+   "authors": "Fouda, Basma Mortada; Medhat, Mervat",
+   "year": 2026,
+   "journal": "Frontiers in Sociology",
+   "doi": "10.3389/fsoc.2026.1754294",
+   "url": "https://doi.org/10.3389/fsoc.2026.1754294",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    420
+   ],
+   "k_effects": 3,
+   "predictors": [
+    "ai_perception_attitude",
+    "algorithmic_management"
+   ],
+   "outcomes": [
+    "trust_acceptance",
+    "wellbeing_strain"
+   ]
+  },
+  {
    "study_id": "10.53615/2232-5697.15.271-284",
    "title": "The Impact of AI-Generated Corporate Messaging as a Credibility Signal in Algorithmic Communication",
    "first_author": "Gabelaia, Ioseb",
@@ -3009,37 +3726,10 @@
    ],
    "k_effects": 1,
    "predictors": [
-    "ai_autonomy_level"
-   ],
-   "outcomes": [
-    "task_performance"
-   ]
-  },
-  {
-   "study_id": "10.21203/rs.3.rs-10362307/v1",
-   "title": "Socio-Technical Outcome Asymmetry in Algorithmic Management: Organizational Buffering and Firm Age as Moderators in Indonesian Firms",
-   "first_author": "Jam’an, Andi",
-   "authors": "Jam’an, Andi",
-   "year": 2026,
-   "journal": "Research Square",
-   "doi": "10.21203/rs.3.rs-10362307/v1",
-   "url": "https://doi.org/10.21203/rs.3.rs-10362307/v1",
-   "designs": [
-    "longitudinal"
-   ],
-   "topologies": [
-    "unclear"
-   ],
-   "sample_sizes": [
-    300
-   ],
-   "k_effects": 2,
-   "predictors": [
     "ai_usage_intensity"
    ],
    "outcomes": [
-    "other",
-    "wellbeing_strain"
+    "task_performance"
    ]
   },
   {
@@ -3086,38 +3776,12 @@
    "sample_sizes": [
     1156
    ],
-   "k_effects": 5,
+   "k_effects": 2,
    "predictors": [
     "algorithmic_management"
    ],
    "outcomes": [
     "other"
-   ]
-  },
-  {
-   "study_id": "10.21275/sr26831094759",
-   "title": "Artificial Intelligence Adoption and Decision-Making Effectiveness in the Public Sector",
-   "first_author": "Keitany, Belvin",
-   "authors": "Keitany, Belvin; Magadi, Stephen Oloo",
-   "year": 2026,
-   "journal": "International Journal of Science and Research (IJSR)",
-   "doi": "10.21275/sr26831094759",
-   "url": "https://doi.org/10.21275/sr26831094759",
-   "designs": [
-    "cross_sectional"
-   ],
-   "topologies": [
-    "unclear"
-   ],
-   "sample_sizes": [
-    327
-   ],
-   "k_effects": 1,
-   "predictors": [
-    "ai_usage_intensity"
-   ],
-   "outcomes": [
-    "decision_quality"
    ]
   },
   {
@@ -3144,6 +3808,33 @@
    ],
    "outcomes": [
     "task_performance"
+   ]
+  },
+  {
+   "study_id": "10.2139/ssrn.7571998",
+   "title": "When Work Feels Less yours: Ownership Loss and Self-conscious Emotions in AI-assisted Work",
+   "first_author": "Lee-Yoon, Alice Jihyun",
+   "authors": "Lee-Yoon, Alice Jihyun",
+   "year": 2026,
+   "journal": "SSRN Electronic Journal",
+   "doi": "10.2139/ssrn.7571998",
+   "url": "https://doi.org/10.2139/ssrn.7571998",
+   "designs": [
+    "lab_experiment"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    692
+   ],
+   "k_effects": 3,
+   "predictors": [
+    "ai_use_vs_no_ai"
+   ],
+   "outcomes": [
+    "perceived_autonomy",
+    "wellbeing_strain"
    ]
   },
   {
@@ -3198,7 +3889,7 @@
     "human_oversight_level"
    ],
    "outcomes": [
-    "trust_acceptance"
+    "other"
    ]
   },
   {
@@ -3247,7 +3938,7 @@
    "sample_sizes": [
     286
    ],
-   "k_effects": 4,
+   "k_effects": 1,
    "predictors": [
     "ai_perception_attitude"
    ],
@@ -3301,9 +3992,9 @@
     "unclear"
    ],
    "sample_sizes": [
-    858
+    856
    ],
-   "k_effects": 2,
+   "k_effects": 1,
    "predictors": [
     "ai_perception_attitude"
    ],
@@ -3381,13 +4072,40 @@
    "sample_sizes": [
     608
    ],
-   "k_effects": 8,
+   "k_effects": 9,
    "predictors": [
     "algorithmic_management"
    ],
    "outcomes": [
     "job_satisfaction",
     "wellbeing_strain"
+   ]
+  },
+  {
+   "study_id": "10.32996/jbms.2026.8.12.3",
+   "title": "Human–AI Collaboration and Adaptive Performance: Leadership and Decision Autonomy",
+   "first_author": "Tang, Tseng-Chung",
+   "authors": "Tang, Tseng-Chung; Chi, Li-Chiu; Liu, Chun-Hsiang",
+   "year": 2026,
+   "journal": "Journal of Business and Management Studies",
+   "doi": "10.32996/jbms.2026.8.12.3",
+   "url": "https://doi.org/10.32996/jbms.2026.8.12.3",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    424
+   ],
+   "k_effects": 2,
+   "predictors": [
+    "ai_usage_intensity"
+   ],
+   "outcomes": [
+    "perceived_autonomy",
+    "task_performance"
    ]
   },
   {
@@ -3410,7 +4128,8 @@
    ],
    "k_effects": 2,
    "predictors": [
-    "ai_use_vs_no_ai"
+    "ai_use_vs_no_ai",
+    "other"
    ],
    "outcomes": [
     "decision_quality"
@@ -3569,7 +4288,9 @@
    "topologies": [
     "unclear"
    ],
-   "sample_sizes": [],
+   "sample_sizes": [
+    317
+   ],
    "k_effects": 2,
    "predictors": [
     "algorithmic_management"
@@ -3661,34 +4382,6 @@
    ]
   },
   {
-   "study_id": "10.1108/jmp-05-2025-0424",
-   "title": "Linking perceived algorithmic management and app-workers’ prosocial service behaviors: a needs satisfaction perspective",
-   "first_author": "Zhang, Zhipeng",
-   "authors": "Zhang, Zhipeng; Huang, Qihai; Yin, Kui; Zhang, Haoyu; Pei, Jialiang; Cooke, Fang Lee",
-   "year": 2026,
-   "journal": "Journal of Managerial Psychology",
-   "doi": "10.1108/jmp-05-2025-0424",
-   "url": "https://doi.org/10.1108/jmp-05-2025-0424",
-   "designs": [
-    "longitudinal"
-   ],
-   "topologies": [
-    "unclear"
-   ],
-   "sample_sizes": [
-    431
-   ],
-   "k_effects": 4,
-   "predictors": [
-    "ai_autonomy_level",
-    "ai_perception_attitude"
-   ],
-   "outcomes": [
-    "job_satisfaction",
-    "other"
-   ]
-  },
-  {
    "study_id": "10.54254/2754-1169/2026.35418",
    "title": "The Serial Mediating Role of Work Stress and Social Alienation in the Relationship Between Perceived Algorithmic Control and Gig Worker Burnout",
    "first_author": "章亚青",
@@ -3732,7 +4425,7 @@
    "sample_sizes": [
     39
    ],
-   "k_effects": 9,
+   "k_effects": 10,
    "predictors": [
     "ai_use_vs_no_ai"
    ],
@@ -3763,10 +4456,36 @@
    ],
    "k_effects": 1,
    "predictors": [
-    "ai_use_vs_no_ai"
+    "ai_autonomy_level"
    ],
    "outcomes": [
     "job_satisfaction"
+   ]
+  },
+  {
+   "study_id": "10.63544/ijss.v4i4.200",
+   "title": "Human–AI Collaboration in HR: Redefining Roles and Responsibilities in the Digital Workplace",
+   "first_author": "Jabeen, Irum",
+   "authors": "Jabeen, Irum; Qureshi, Hassaan; Arif, Gulfam; Tabussum, Saqib; Syed, Muhammad Irfan",
+   "year": 2025,
+   "journal": "Inverge Journal of Social Sciences",
+   "doi": "10.63544/ijss.v4i4.200",
+   "url": "https://doi.org/10.63544/ijss.v4i4.200",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    350
+   ],
+   "k_effects": 1,
+   "predictors": [
+    "ai_autonomy_level"
+   ],
+   "outcomes": [
+    "other"
    ]
   },
   {
@@ -3793,6 +4512,33 @@
    ],
    "outcomes": [
     "task_performance"
+   ]
+  },
+  {
+   "study_id": "10.63544/ijss.v4i4.191",
+   "title": "The Human-Centric Paradox of AI in HRM: How Technostress and Digital Literacy Co-Determine Employee Productivity in Smart Work Environments",
+   "first_author": "Khalid, Muhammad Amoon",
+   "authors": "Khalid, Muhammad Amoon; Sohail, Muzammil; Baig, Mirza Muhammad Bilal; Yusaf, Saquib; Iqbal, Asif; Syed, Moin",
+   "year": 2025,
+   "journal": "Inverge Journal of Social Sciences",
+   "doi": "10.63544/ijss.v4i4.191",
+   "url": "https://doi.org/10.63544/ijss.v4i4.191",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    300
+   ],
+   "k_effects": 2,
+   "predictors": [
+    "ai_usage_intensity"
+   ],
+   "outcomes": [
+    "task_performance",
+    "wellbeing_strain"
    ]
   },
   {
@@ -3867,7 +4613,7 @@
    ],
    "k_effects": 2,
    "predictors": [
-    "ai_autonomy_level"
+    "ai_usage_intensity"
    ],
    "outcomes": [
     "trust_acceptance",
@@ -3902,6 +4648,62 @@
    ]
   },
   {
+   "study_id": "10.1016/j.ijhcs.2025.103649",
+   "title": "Safeguarding worker psychosocial well-being in the age of AI: The critical role of decision control",
+   "first_author": "Passalacqua, Mario",
+   "authors": "Passalacqua, Mario; Pellerin, Robert; Magnani, Florian; Joblot, Laurent; Rosin, Frédéric; Yahia, Esma; Léger, Pierre‐Majorique",
+   "year": 2025,
+   "journal": "International Journal of Human-Computer Studies",
+   "doi": "10.1016/j.ijhcs.2025.103649",
+   "url": "https://doi.org/10.1016/j.ijhcs.2025.103649",
+   "designs": [
+    "lab_experiment"
+   ],
+   "topologies": [
+    "mixed"
+   ],
+   "sample_sizes": [
+    99
+   ],
+   "k_effects": 4,
+   "predictors": [
+    "ai_autonomy_level"
+   ],
+   "outcomes": [
+    "decision_quality",
+    "job_satisfaction",
+    "perceived_autonomy",
+    "task_performance"
+   ]
+  },
+  {
+   "study_id": "10.5281/zenodo.18011474",
+   "title": "Human-AI Collaboration in High-Stakes Decision-Making Environments",
+   "first_author": "Pokorny, Laszlo Pokorny Dr. Laszlo",
+   "authors": "Pokorny, Laszlo Pokorny Dr. Laszlo",
+   "year": 2025,
+   "journal": "HAL",
+   "doi": "10.5281/zenodo.18011474",
+   "url": "https://doi.org/10.5281/zenodo.18011474",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    547
+   ],
+   "k_effects": 4,
+   "predictors": [
+    "ai_perception_attitude"
+   ],
+   "outcomes": [
+    "task_performance",
+    "trust_acceptance"
+   ]
+  },
+  {
    "study_id": "10.21203/rs.3.rs-6481789/v1",
    "title": "Effectiveness of LLM-based AI Assistance for small business productivity",
    "first_author": "Sinayev, Aleksandr",
@@ -3929,6 +4731,32 @@
    ]
   },
   {
+   "study_id": "10.12732/ijam.v38i10s.975",
+   "title": "HUMAN–AI COLLABORATION IN COGNITIVE ASSESSMENT: METHODOLOGICAL ADVANCES FOR WORKPLACE PRODUCTIVITY AND TALENT MANAGEMENT",
+   "first_author": "Srilalitha, T S",
+   "authors": "Srilalitha, T S",
+   "year": 2025,
+   "journal": "International Journal of Apllied Mathematics",
+   "doi": "10.12732/ijam.v38i10s.975",
+   "url": "https://doi.org/10.12732/ijam.v38i10s.975",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "in_the_loop"
+   ],
+   "sample_sizes": [
+    120
+   ],
+   "k_effects": 2,
+   "predictors": [
+    "ai_use_vs_no_ai"
+   ],
+   "outcomes": [
+    "other"
+   ]
+  },
+  {
    "study_id": "10.56028/aetr.14.1.804.2025",
    "title": "Trapped by Algorithms, Empowered by Leaders: Uncovering the Cognitive-Affective Costs of Algorithmic Management and the Buffering Role of Leader's Digital Empathy",
    "first_author": "Zhai, Anqi",
@@ -3946,13 +4774,12 @@
    "sample_sizes": [
     424
    ],
-   "k_effects": 2,
+   "k_effects": 1,
    "predictors": [
     "algorithmic_management"
    ],
    "outcomes": [
-    "task_performance",
-    "wellbeing_strain"
+    "task_performance"
    ]
   },
   {
@@ -4000,11 +4827,39 @@
    "sample_sizes": [
     160
    ],
-   "k_effects": 1,
+   "k_effects": 4,
    "predictors": [
     "ai_perception_attitude"
    ],
    "outcomes": [
+    "decision_quality"
+   ]
+  },
+  {
+   "study_id": "10.31219/osf.io/4wv8j",
+   "title": "Underreliance Harms Human-AI Collaboration More Than Overreliance in Medical Imaging",
+   "first_author": "Gaube, Susanne",
+   "authors": "Gaube, Susanne; Jussupow, Ekaterina; Kokje, Eesha; Khan, Jowaria; Bondi, Elizabeth; Schicho, Andreas; Kitamura, Felipe; Koch, Timo Kevin; Ezer, Timur; Mottok, Jürgen; Lermer, Eva; Ghassemi, Marzyeh; Colak, Errol",
+   "year": 2024,
+   "journal": "OSF Preprints (OSF Preprints)",
+   "doi": "10.31219/osf.io/4wv8j",
+   "url": "https://doi.org/10.31219/osf.io/4wv8j",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "in_the_loop"
+   ],
+   "sample_sizes": [
+    125
+   ],
+   "k_effects": 4,
+   "predictors": [
+    "ai_perception_attitude"
+   ],
+   "outcomes": [
+    "decision_quality",
+    "task_performance",
     "trust_acceptance"
    ]
   },
@@ -4091,6 +4946,33 @@
    ]
   },
   {
+   "study_id": "10.1057/s41599-024-03453-z",
+   "title": "Navigating the maze: the effects of algorithmic management on employee performance",
+   "first_author": "Liu, Mengzhe",
+   "authors": "Liu, Mengzhe; Lan, Yuanyuan; Liu, Zhen; Liu, Mingyue; Xia, Yuhuan",
+   "year": 2024,
+   "journal": "Humanities and Social Sciences Communications",
+   "doi": "10.1057/s41599-024-03453-z",
+   "url": "https://doi.org/10.1057/s41599-024-03453-z",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    327
+   ],
+   "k_effects": 3,
+   "predictors": [
+    "algorithmic_management"
+   ],
+   "outcomes": [
+    "other",
+    "task_performance"
+   ]
+  },
+  {
    "study_id": "10.3390/bs14100952",
    "title": "How Algorithmic Management Influences Gig Workers’ Job Crafting",
    "first_author": "Liu, Rong",
@@ -4138,7 +5020,7 @@
    ],
    "k_effects": 2,
    "predictors": [
-    "ai_use_vs_no_ai"
+    "other"
    ],
    "outcomes": [
     "decision_quality",
@@ -4199,6 +5081,32 @@
    ]
   },
   {
+   "study_id": "10.3390/bs14121123",
+   "title": "How Do Algorithmic Management Practices Affect Workforce Well-Being? A Parallel Moderated Mediation Model",
+   "first_author": "Zayid, Husam",
+   "authors": "Zayid, Husam; Alzubi, Ahmad Bassam; Berberoğlu, Ayşen; Khadem, Amir",
+   "year": 2024,
+   "journal": "Behavioral Sciences",
+   "doi": "10.3390/bs14121123",
+   "url": "https://doi.org/10.3390/bs14121123",
+   "designs": [
+    "cross_sectional"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    666
+   ],
+   "k_effects": 1,
+   "predictors": [
+    "algorithmic_management"
+   ],
+   "outcomes": [
+    "wellbeing_strain"
+   ]
+  },
+  {
    "study_id": "10.1016/j.chb.2023.108094",
    "title": "Deployment of algorithms in management tasks reduces prosocial motivation",
    "first_author": "Granulo, Armin",
@@ -4221,11 +5129,10 @@
    ],
    "k_effects": 2,
    "predictors": [
-    "ai_use_vs_no_ai",
     "algorithmic_management"
    ],
    "outcomes": [
-    "job_satisfaction"
+    "other"
    ]
   },
   {
@@ -4282,6 +5189,36 @@
    ]
   },
   {
+   "study_id": "10.1002/hrm.22185",
+   "title": "Creation of the algorithmic management questionnaire: A six‐phase scale development process",
+   "first_author": "Parent‐Rocheleau, Xavier",
+   "authors": "Parent‐Rocheleau, Xavier; Parker, Sharon Kaye; Bujold, Antoine; Gaudet, Marie‐Claude",
+   "year": 2023,
+   "journal": "Human Resource Management",
+   "doi": "10.1002/hrm.22185",
+   "url": "https://doi.org/10.1002/hrm.22185",
+   "designs": [
+    "cross_sectional",
+    "longitudinal"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    966,
+    366
+   ],
+   "k_effects": 4,
+   "predictors": [
+    "algorithmic_management"
+   ],
+   "outcomes": [
+    "job_satisfaction",
+    "other",
+    "perceived_autonomy"
+   ]
+  },
+  {
    "study_id": "10.1016/j.chbr.2022.100245",
    "title": "Opacity behind the wheel: The relationship between transparency of algorithmic management, justice perception, and intention to quit among truck drivers",
    "first_author": "Bujold, Antoine",
@@ -4299,8 +5236,9 @@
    "sample_sizes": [
     110
    ],
-   "k_effects": 1,
+   "k_effects": 4,
    "predictors": [
+    "ai_perception_attitude",
     "algorithmic_management"
    ],
    "outcomes": [
@@ -4308,22 +5246,24 @@
    ]
   },
   {
-   "study_id": "10.1108/itp-02-2022-0079",
-   "title": "Influence of algorithmic management practices on workplace well-being – evidence from European organisations",
-   "first_author": "Kinowska, Hanna",
-   "authors": "Kinowska, Hanna; Sienkiewicz, Łukasz Jakub",
+   "study_id": "10.1080/07421222.2022.2063556",
+   "title": "Examining the Impact of Algorithmic Control on Uber Drivers’ Technostress",
+   "first_author": "Cram, W. Alec",
+   "authors": "Cram, W. Alec; Wiener, Martin J.; Tarafdar, Monideepa; Benlian, Alexander",
    "year": 2022,
-   "journal": "Information Technology and People",
-   "doi": "10.1108/itp-02-2022-0079",
-   "url": "https://doi.org/10.1108/itp-02-2022-0079",
+   "journal": "Journal of Management Information Systems",
+   "doi": "10.1080/07421222.2022.2063556",
+   "url": "https://doi.org/10.1080/07421222.2022.2063556",
    "designs": [
     "cross_sectional"
    ],
    "topologies": [
     "unclear"
    ],
-   "sample_sizes": [],
-   "k_effects": 1,
+   "sample_sizes": [
+    621
+   ],
+   "k_effects": 4,
    "predictors": [
     "algorithmic_management"
    ],
@@ -4351,36 +5291,62 @@
    ],
    "k_effects": 1,
    "predictors": [
-    "ai_use_vs_no_ai"
+    "other"
    ],
    "outcomes": [
     "trust_acceptance"
    ]
   },
   {
-   "study_id": "10.1287/mnsc.2021.00588",
-   "title": "Friend or Foe? Teaming Between Artificial Intelligence and Workers with Variation in Experience",
-   "first_author": "Wang, Weiguang",
-   "authors": "Wang, Weiguang; Gao, Guodong Gordon; Agarwal, Ritu",
-   "year": 2019,
-   "journal": "Management Science",
-   "doi": "10.1287/mnsc.2021.00588",
-   "url": "https://doi.org/10.1287/mnsc.2021.00588",
+   "study_id": "10.1287/msom.2022.1120",
+   "title": "The Impacts of Algorithmic Work Assignment on Fairness Perceptions and Productivity: Evidence from Field Experiments",
+   "first_author": "Bai, Bing",
+   "authors": "Bai, Bing; Dai, Hengchen; Zhang, Dennis; Zhang, Fuqiang; Hu, Haoyuan",
+   "year": 2020,
+   "journal": "Manufacturing & Service Operations Management",
+   "doi": "10.1287/msom.2022.1120",
+   "url": "https://doi.org/10.1287/msom.2022.1120",
    "designs": [
-    "quasi_experiment"
+    "field_experiment"
    ],
    "topologies": [
     "unclear"
    ],
    "sample_sizes": [
-    64280
+    3181
+   ],
+   "k_effects": 1,
+   "predictors": [
+    "ai_use_vs_no_ai"
+   ],
+   "outcomes": [
+    "task_performance"
+   ]
+  },
+  {
+   "study_id": "10.1016/j.jbusres.2020.11.038",
+   "title": "Cobots in knowledge work",
+   "first_author": "Sowa, Konrad",
+   "authors": "Sowa, Konrad; Przegalińska, Aleksandra; Ciechanowski, Leon",
+   "year": 2020,
+   "journal": "Journal of Business Research",
+   "doi": "10.1016/j.jbusres.2020.11.038",
+   "url": "https://doi.org/10.1016/j.jbusres.2020.11.038",
+   "designs": [
+    "lab_experiment"
+   ],
+   "topologies": [
+    "unclear"
+   ],
+   "sample_sizes": [
+    20
    ],
    "k_effects": 2,
    "predictors": [
     "ai_use_vs_no_ai"
    ],
    "outcomes": [
-    "decision_quality",
+    "job_satisfaction",
     "task_performance"
    ]
   },
