@@ -10,6 +10,7 @@
  *  - Unknown fields are ignored.
  */
 import Layout from '../../layouts/Layout.astro';
+import { visibleAnalyses, isPooledAnalysis, relationshipCounts } from '../../lib/research';
 
 export function getStaticPaths() {
   const modules = import.meta.glob('../../data/research/*.json', { eager: true });
@@ -56,13 +57,15 @@ const tidy = (label: unknown) =>
 
 // ---------- data ----------
 const totals = data.totals ?? {};
-const analyses: any[] = Array.isArray(data.analyses) ? data.analyses : [];
+// Relationships involving the "Other" catch-all are hidden (see src/lib/research.ts).
+const analyses: any[] = visibleAnalyses(data);
+const relCounts = relationshipCounts(data);
 const studies: any[] = Array.isArray(data.studies) ? data.studies : [];
 const designs: any[] = Array.isArray(data.designs) ? data.designs : [];
 const warnings: string[] = Array.isArray(data.warnings) ? data.warnings.filter((w: unknown) => typeof w === 'string') : [];
 const methods = data.methods && typeof data.methods === 'object' ? data.methods : {};
 
-const pooled = analyses.filter((a) => a?.pooled && a.random_effects && isNum(a.random_effects.estimate_r));
+const pooled = analyses.filter(isPooledAnalysis);
 const unpooled = analyses.filter((a) => !pooled.includes(a));
 
 // Label lookups for ids used in studies[] (taken from labels already in the file).
@@ -101,7 +104,7 @@ const tiles = [
   { label: 'Participants', value: totals.participants_coded, sub: 'across coded samples' },
   { label: 'Effects pooled', value: totals.effects_pooled, sub: isNum(totals.effects_coded) ? `of ${fmtInt(totals.effects_coded)} coded` : null },
   { label: 'Quote-verified effects', value: totals.effects_quote_verified, sub: 'numbers matched verbatim text' },
-  { label: 'Relationships pooled', value: totals.analyses_pooled, sub: isNum(totals.analyses) ? `of ${fmtInt(totals.analyses)} examined` : null },
+  { label: 'Relationships pooled', value: relCounts.pooled, sub: `of ${fmtInt(relCounts.examined)} examined` },
 ];
 
 const maxDesign = Math.max(...designs.map((d) => (isNum(d.samples) ? d.samples : 0)), 1);
@@ -135,7 +138,7 @@ const title = tidy(data.topic_title ?? humanize(data.topic));
 
 <Layout
   title={`${title} | Living Meta-Analysis — New Leaf Analytics`}
-  description={`Automated, continuously updated meta-analysis: ${title}. ${fmtInt(totals.studies_coded)} studies coded, ${fmtInt(totals.analyses_pooled)} relationships pooled in R (metafor / psychmeta).`}
+  description={`Automated, continuously updated meta-analysis: ${title}. ${fmtInt(totals.studies_coded)} studies coded, ${fmtInt(relCounts.pooled)} relationships pooled in R (metafor / psychmeta).`}
 >
   <div class="py-16 sm:py-24 lg:py-28">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">

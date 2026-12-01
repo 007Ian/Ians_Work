@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { relationshipCounts } from '../../lib/research';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -60,7 +61,7 @@ const fmtDate = (iso: unknown) => {
               <dl class="mt-6 flex flex-wrap gap-x-8 gap-y-4">
                 <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">studies</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.studies_coded)}</dd></div>
                 <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">participants</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.participants_coded)}</dd></div>
-                <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">pooled results</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(t.totals?.analyses_pooled)}</dd></div>
+                <div class="flex flex-col-reverse"><dt class="text-xs text-slate-500">pooled results</dt><dd class="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{fmtInt(relationshipCounts(t).pooled)}</dd></div>
               </dl>
               <div class="mt-8 pt-5 border-t border-slate-200/70 flex items-center justify-between text-sm">
                 <span class="text-slate-500 font-mono text-xs">Updated {fmtDate(t.stats_generated_at)}</span>
