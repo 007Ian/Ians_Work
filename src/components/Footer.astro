@@ -15,8 +15,14 @@ const currentYear = new Date().getFullYear();
               <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
             </svg>
           </div>
-          <span class="text-base font-bold tracking-tight text-ink-950 font-sans">New Leaf Analytics</span>
+          <span class="text-base font-bold tracking-tight text-ink-950 font-sans">Ian Blad</span>
         </div>
+        <p class="text-sm text-ink-500 max-w-sm leading-relaxed">
+          I/O psychology graduate student and HR analyst who turns workforce data into clear analysis, dashboards and automated, AI-driven workflows.
+        </p>
+        <a href={`${base}/consulting`} class="inline-flex items-center text-sm font-semibold text-brand-700 hover:text-brand-600 transition-colors">
+          Consulting: New Leaf Analytics →
+        </a>
       </div>
 
       <!-- Col 2: Capabilities -->
@@ -24,23 +30,28 @@ const currentYear = new Date().getFullYear();
         <h3 class="text-xs font-bold uppercase tracking-wider text-ink-950">Capabilities</h3>
         <ul class="space-y-2 text-sm">
           <li>
-            <a href={`${base}/services`} class="text-ink-500 hover:text-brand-600 transition-colors">
-              Predictive Turnover Modeling
+            <a href={`${base}/projects/agentic-ai`} class="text-ink-500 hover:text-brand-600 transition-colors">
+              Agentic AI Workflows
             </a>
           </li>
           <li>
-            <a href={`${base}/services`} class="text-ink-500 hover:text-brand-600 transition-colors">
+            <a href={`${base}/resume`} class="text-ink-500 hover:text-brand-600 transition-colors">
+              HR Analytics & Power BI Dashboards
+            </a>
+          </li>
+          <li>
+            <a href={`${base}/projects/organizational-analysis`} class="text-ink-500 hover:text-brand-600 transition-colors">
+              Turnover & Retention Analysis
+            </a>
+          </li>
+          <li>
+            <a href={`${base}/resume`} class="text-ink-500 hover:text-brand-600 transition-colors">
               Automated Evaluation Systems
             </a>
           </li>
           <li>
-            <a href={`${base}/services`} class="text-ink-500 hover:text-brand-600 transition-colors">
+            <a href={`${base}/projects/streamlining-data`} class="text-ink-500 hover:text-brand-600 transition-colors">
               BigQuery Data Warehousing
-            </a>
-          </li>
-          <li>
-            <a href={`${base}/services`} class="text-ink-500 hover:text-brand-600 transition-colors">
-              Structured Interview Systems
             </a>
           </li>
         </ul>
@@ -89,11 +100,11 @@ const currentYear = new Date().getFullYear();
     <div class="flex flex-col sm:flex-row items-center justify-between pt-6 text-xs text-ink-500 gap-4">
       <p>© {currentYear} Ian Blad. All rights reserved. Built with pure semantic HTML & Tailwind CSS.</p>
       <div class="flex items-center gap-4">
-        <span>Seattle, WA & Rexburg, ID</span>
+        <span>Poulsbo, WA</span>
         <span>•</span>
-        <a href={`${base}/resume`} class="hover:underline">Credentials</a>
+        <a href={`${base}/resume`} class="hover:underline">Resume</a>
         <span>•</span>
-        <a href={`${base}/contact`} class="hover:underline">Schedule Call</a>
+        <a href={`${base}/contact`} class="hover:underline">Contact</a>
       </div>
     </div>
   </div>

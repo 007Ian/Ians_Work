@@ -4,17 +4,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const navLinks = [
   { href: `${base}/`, label: 'Home' },
   { href: `${base}/research`, label: 'Research' },
-  { href: `${base}/services`, label: 'Services' },
-  { href: `${base}/projects`, label: 'Case Studies' },
-  { href: `${base}/about`, label: 'About' },
+  { href: `${base}/projects`, label: 'Work' },
   { href: `${base}/resume`, label: 'Resume' },
+  { href: `${base}/about`, label: 'About' },
+  { href: `${base}/consulting`, label: 'Consulting' },
 ];
 
 const currentPath = Astro.url.pathname;
 const isActive = (link: { href: string; label: string }) =>
   currentPath === link.href ||
   currentPath === `${link.href}/` ||
-  (link.label !== 'Home' && currentPath.startsWith(`${link.href}/`));
+  (link.label !== 'Home' && currentPath.startsWith(`${link.href}/`)) ||
+  // /services is the detail page of the consulting practice
+  (link.label === 'Consulting' && (currentPath === `${base}/services` || currentPath.startsWith(`${base}/services/`)));
 ---
 
 <header class="sticky top-0 z-50 w-full border-b border-white/50 bg-white/60 backdrop-blur-xl shadow-[0_2px_16px_rgba(0,0,0,0.02)] transition-all">
@@ -28,8 +30,8 @@ const isActive = (link: { href: string; label: string }) =>
         </svg>
       </div>
       <div class="flex flex-col">
-        <span class="text-sm font-bold tracking-tight text-slate-950 font-sans leading-none">New Leaf Analytics</span>
-        <span class="text-[10px] font-medium tracking-wider uppercase text-brand-700 mt-0.5">HR & Workforce Intelligence</span>
+        <span class="text-sm font-bold tracking-tight text-slate-950 font-sans leading-none">Ian Blad</span>
+        <span class="text-[10px] font-medium tracking-wider uppercase text-brand-700 mt-0.5">I/O Psychology · HR Analytics</span>
       </div>
     </a>
 
@@ -57,7 +59,7 @@ const isActive = (link: { href: string; label: string }) =>
         href={`${base}/contact`}
         class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-glow-sm transition-all duration-200 hover:from-emerald-500 hover:to-brand-500 hover:shadow-glow hover:-translate-y-0.5"
       >
-        Book Discovery Call
+        Get in Touch
         <svg class="ml-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
         </svg>
@@ -95,7 +97,7 @@ const isActive = (link: { href: string; label: string }) =>
               href={`${base}/contact`}
               class="flex items-center justify-center rounded-xl bg-brand-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-700"
             >
-              Book Discovery Call
+              Get in Touch
             </a>
           </div>
         </nav>
