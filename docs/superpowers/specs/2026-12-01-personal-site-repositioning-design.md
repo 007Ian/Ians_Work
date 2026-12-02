@@ -214,7 +214,7 @@ download and print actions.
 
 - Site link in the header shows `newleaf-analytics.com` (the PDF's
   `007ian.github.io/Ians_Work` is outdated; Ian will update his resume source).
-- Contact details as on the PDF (Poulsbo, WA · ianblad@gmail.com ·
+- Contact details as on the PDF (Poulsbo, WA · ian@newleaf-analytics.com ·
   (469) 873-8496).
 - Downloads: **replace the .docx with the PDF.** Copy
   `~/Desktop/Job Search Docs/Current Resume etc/Ian's Resume.pdf` (the 2026-12-01
@@ -289,7 +289,7 @@ Ian Blad". Keep the existing mailto mechanism.
   detail page under Consulting.
 - Ian titled "Founder" on the consulting page.
 - Site-wide email stays `ian@newleaf-analytics.com`; `/resume` shows
-  `ianblad@gmail.com` because it must match the PDF.
+  `ian@newleaf-analytics.com` because it must match the PDF.
 - Footer location changes to Poulsbo, WA.
 - Client-result claims removed until Ian supplies real ones.
 - Organizational-analysis case study reworded as hypothetical.
@@ -320,7 +320,7 @@ Ian Blad". Keep the existing mailto mechanism.
 ```
 Ian Blad
 I/O PSYCHOLOGY · HR ANALYTICS · AI WORKFLOWS
-Poulsbo, WA · ianblad@gmail.com · (469) 873-8496
+Poulsbo, WA · ian@newleaf-analytics.com · (469) 873-8496
 linkedin.com/in/ianblad
 007ian.github.io/Ians_Work   [display as newleaf-analytics.com]
 

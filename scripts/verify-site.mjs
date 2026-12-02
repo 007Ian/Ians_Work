@@ -15,6 +15,8 @@ const DIST = process.env.VERIFY_DIST ?? join(ROOT, 'dist');
 const FORBIDDEN = [
   'Principal', 'recent client', 'New Leaf Consulting', 'HR Analyst for', 'for a client',
   '13%', 'Ian_Blad_Resume.docx', 'consulting engagement', '[and pay]', "MCP's", '007ian.github.io',
+  // Personal address kept off the site so scrapers can't harvest it; ian@newleaf-analytics.com is public.
+  'ianblad@gmail',
 ];
 
 const REQUIRED_PAGES = [
@@ -27,7 +29,7 @@ const NAV = ['Home', 'Research', 'Work', 'Resume', 'About', 'Consulting'];
 
 const RESUME_LINES = [
   'Ian Blad', 'I/O Psychology · HR Analytics · AI Workflows',
-  'Poulsbo, WA', 'ianblad@gmail.com', '(469) 873-8496', 'linkedin.com/in/ianblad',
+  'Poulsbo, WA', 'ian@newleaf-analytics.com', '(469) 873-8496', 'linkedin.com/in/ianblad',
   'I/O psychology graduate student and HR analyst who turns workforce data into clear analysis, dashboards and automated, AI-driven workflows.',
   'Analytics & BI', 'Power BI, Excel, R, Python, SQL, statistical analysis',
   'AI & Automation', 'Claude Code, Copilot, AI agents, agentic workflows',
@@ -278,6 +280,30 @@ const checks = [
         ? ['/: "Google BigQuery" missing from skills']
         : others.filter(([, i]) => i > big).map(([s]) => `/: skill "${s}" listed after Google BigQuery`);
     },
+  },
+  {
+    name: 'case-study-order',
+    run: () => {
+      const p = page('/projects');
+      if (!p) return ['/projects: page missing'];
+      const order = ['agentic-ai', 'organizational-analysis', 'streamlining-data'];
+      const idx = order.map((slug) => p.html.indexOf(`href="/projects/${slug}"`));
+      if (idx.some((i) => i < 0)) return [`/projects: missing a case study link (${order.join(', ')})`];
+      return idx.every((v, i) => i === 0 || v > idx[i - 1]) ? [] : [`/projects: case studies not in order ${order.join(' → ')}`];
+    },
+  },
+  {
+    name: 'agentic-lesson',
+    run: () => [
+      // Intro box framing the sample.
+      ...needText('/projects/agentic-ai', ['DS 295R', 'tools, MCPs']),
+      // Sections and code from the original lesson (Agentic_AI_Course/agentic_ai.qmd).
+      ...needText('/projects/agentic-ai', [
+        'Preparation', 'Discussion', 'Key Insight', 'Why This CANNOT Be One Agent',
+        'Step 1', 'Step 2', 'Step 3', 'Step 4', 'read_student_files', 'What Just Happened?',
+        'Make This Multi-Agent Better', 'At least 3 agents', 'search_web', 'Key Takeaways',
+      ]),
+    ],
   },
   {
     name: 'resume-pdf',

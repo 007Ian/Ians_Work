@@ -21,7 +21,7 @@
 - Forbidden anywhere in built HTML: `Principal`, `recent client`, `New Leaf Consulting`, `HR Analyst for`, `for a client`, `13%`, `Ian_Blad_Resume.docx`, `consulting engagement`, `[and pay]`, `MCP's`, `007ian.github.io`.
 - HydroMax title is always "HR Analyst Intern". Ian is "Founder" of New Leaf Analytics.
 - Page `<title>` suffix "— Ian Blad" (or "Ian Blad | …") everywhere except `/consulting` and `/services`, which may use New Leaf branding.
-- Site-wide email `ian@newleaf-analytics.com`; `/resume` shows `ianblad@gmail.com`. Location "Poulsbo, WA".
+- Site-wide email `ian@newleaf-analytics.com`; `/resume` shows `ian@newleaf-analytics.com`. Location "Poulsbo, WA".
 - Do not touch `src/pages/research/[topic].astro` beyond its `<title>` suffix.
 
 ## Review Focus
@@ -59,7 +59,7 @@
   ```js
   const RESUME_LINES = [
     'Ian Blad', 'I/O Psychology · HR Analytics · AI Workflows',
-    'Poulsbo, WA', 'ianblad@gmail.com', '(469) 873-8496', 'linkedin.com/in/ianblad',
+    'Poulsbo, WA', 'ian@newleaf-analytics.com', '(469) 873-8496', 'linkedin.com/in/ianblad',
     'I/O psychology graduate student and HR analyst who turns workforce data into clear analysis, dashboards and automated, AI-driven workflows.',
     'Analytics & BI', 'Power BI, Excel, R, Python, SQL, statistical analysis',
     'AI & Automation', 'Claude Code, Copilot, AI agents, agentic workflows',
@@ -161,7 +161,7 @@
 - Modify (rebuild body): `src/pages/resume.astro`
 
 - [ ] **Step 1:** `cp "$HOME/Desktop/Job Search Docs/Current Resume etc/Ian's Resume.pdf" public/Ian_Blad_Resume.pdf`; confirm `md5 -q` = `3ee2475d17b9cef47c291e53023608c0`.
-- [ ] **Step 2:** Rebuild `resume.astro` content to the spec appendix in PDF section order (header, summary, Skills, Experience, Projects, Education), keeping the page shell and card styling. Header: H1 `Ian Blad`, tagline `I/O Psychology · HR Analytics · AI Workflows` (displayed uppercase via CSS `uppercase` is fine — the source text must be the mixed-case string), contact strip `Poulsbo, WA`, `mailto:ianblad@gmail.com`, `tel:4698738496`, LinkedIn, and a site link `newleaf-analytics.com` → `https://newleaf-analytics.com`. Download button → `${base}/Ian_Blad_Resume.pdf`, label `Download PDF`, keep `download` attr. Add a print button (`onclick="window.print()"`) only if one doesn't exist. Keep the "View Curriculum Module Case Study →" link under the Agentic AI Curriculum entry. Title `Resume — Ian Blad`; description must say "HR Analyst Intern".
+- [ ] **Step 2:** Rebuild `resume.astro` content to the spec appendix in PDF section order (header, summary, Skills, Experience, Projects, Education), keeping the page shell and card styling. Header: H1 `Ian Blad`, tagline `I/O Psychology · HR Analytics · AI Workflows` (displayed uppercase via CSS `uppercase` is fine — the source text must be the mixed-case string), contact strip `Poulsbo, WA`, `mailto:ian@newleaf-analytics.com`, `tel:4698738496`, LinkedIn, and a site link `newleaf-analytics.com` → `https://newleaf-analytics.com`. Download button → `${base}/Ian_Blad_Resume.pdf`, label `Download PDF`, keep `download` attr. Add a print button (`onclick="window.print()"`) only if one doesn't exist. Keep the "View Curriculum Module Case Study →" link under the Agentic AI Curriculum entry. Title `Resume — Ian Blad`; description must say "HR Analyst Intern".
 - [ ] **Step 3:** Run `npm run build && node scripts/verify-site.mjs`. Expected: `resume`, `resume-pdf` pass; no `Ian_Blad_Resume.docx` in `internal-links` or `forbidden-strings`.
 - [ ] **Step 4:** Commit: `git add public/Ian_Blad_Resume.pdf public/Ian_Blad_Resume.docx src/pages/resume.astro && git commit -m "Rebuild resume page to match current resume; serve PDF"`.
 

@@ -3,7 +3,8 @@ import Layout from '../layouts/Layout.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Mirrors Ian's current resume (public/Ian_Blad_Resume.pdf) word for word.
+// Mirrors Ian's current resume (public/Ian_Blad_Resume.pdf) word for word, except the contact
+// email: the site shows ian@newleaf-analytics.com so scrapers never see the personal address.
 // Edit both together so the page and the download never disagree.
 const summary =
   'I/O psychology graduate student and HR analyst who turns workforce data into clear analysis, dashboards and automated, AI-driven workflows.';
@@ -134,7 +135,7 @@ const card =
         <!-- Contact Strip -->
         <div class="pt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-600">
           <span>Poulsbo, WA</span>
-          <a href="mailto:ianblad@gmail.com" class="hover:text-emerald-700 transition-colors">ianblad@gmail.com</a>
+          <a href="mailto:ian@newleaf-analytics.com" class="hover:text-emerald-700 transition-colors">ian@newleaf-analytics.com</a>
           <a href="tel:4698738496" class="hover:text-emerald-700 transition-colors">(469) 873-8496</a>
           <a href="https://www.linkedin.com/in/ianblad" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-700 transition-colors">linkedin.com/in/ianblad</a>
           <a href="https://newleaf-analytics.com" class="hover:text-emerald-700 transition-colors">newleaf-analytics.com</a>

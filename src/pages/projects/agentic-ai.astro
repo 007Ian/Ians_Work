@@ -2,21 +2,260 @@
 import Layout from '../../layouts/Layout.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// Lesson content follows Ian's original lesson (Unit 1, Lesson 8 of the DS 295R course,
+// formerly Agentic_AI_Course/agentic_ai.qmd). Only the links to other course files are omitted.
+
+const card =
+  'rounded-3xl border border-white/70 bg-white/55 p-8 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)]';
+const codeBox =
+  'rounded-3xl border border-white/20 bg-slate-950 text-slate-100 p-6 sm:p-8 shadow-2xl overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed';
+const h2 = 'text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-4';
+const lead = 'text-lg text-slate-600 leading-relaxed mb-6 max-w-3xl';
+
+const toolsCode = `# Add tools at the end of this block
+
+from langchain.agents import create_agent
+import os
+from dotenv import load_dotenv
+from langchain.tools import tool
+
+load_dotenv()
+
+# Optional: print to verify (should NOT be None)
+print(os.getenv("GEMINI_API_KEY"))
+
+
+STUDENT_DATA_DIR = "student_data" # this is where the directory is
+
+
+@tool
+def read_student_files(query: str) -> str:
+    """
+    Reads all files in student_data/ and returns their contents.
+    The query is ignored for now (simple version).
+    """
+    if not os.path.exists(STUDENT_DATA_DIR):
+        return "student_data folder not found."
+
+    all_text = []
+    for fname in os.listdir(STUDENT_DATA_DIR):
+        path = os.path.join(STUDENT_DATA_DIR, fname)
+
+        if not os.path.isfile(path):
+            continue
+
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            all_text.append(f"\\n--- {fname} ---\\n{content}")
+        except Exception as e:
+            all_text.append(f"\\n--- {fname} ---\\nERROR: {e}")
+
+    return "\\n".join(all_text)`;
+
+const agentsCode = `# Research Agent
+research_agent = create_agent(
+    model="google_genai:gemini-2.5-flash",
+    system_prompt="""
+You are a research agent.
+
+ONLY gather facts.
+- No opinions
+- No summaries
+- Return bullet points
+""",
+    tools = [read_student_files] # add real tools here
+)
+
+# Analyst Agent
+analysis_agent = create_agent(
+    model="google_genai:gemini-2.5-flash",
+    system_prompt="""
+You are an analyst.
+
+Take research and:
+- Identify key insights
+- Compare ideas
+- Rank importance
+"""
+)
+
+# Writer Agent
+writer_agent = create_agent(
+    model="google_genai:gemini-2.5-flash",
+    system_prompt="""
+You are a professional writer.
+
+Turn analysis into:
+- Clear report
+- Well structured
+- Professional tone
+"""
+)`;
+
+const wrapCode = `@tool
+def do_research(query: str) -> str:
+    """Gather raw information"""
+    result = research_agent.invoke({
+        "messages": [{"role": "user", "content": query}]
+    })
+    return result["messages"][-1].content
+
+
+@tool
+def do_analysis(data: str) -> str:
+    """Analyze research"""
+    result = analysis_agent.invoke({
+        "messages": [{"role": "user", "content": data}]
+    })
+    return result["messages"][-1].content
+
+
+@tool
+def do_writing(data: str) -> str:
+    """Write final report"""
+    result = writer_agent.invoke({
+        "messages": [{"role": "user", "content": data}]
+    })
+    return result["messages"][-1].content`;
+
+const managerCode = `manager = create_agent(
+    model="google_genai:gemini-2.5-flash",
+    system_prompt="""
+You are a manager coordinating a research pipeline.
+
+Steps:
+1. Call do_research
+2. Pass result to do_analysis
+3. Pass result to do_writing
+
+After do_writing finishes, RETURN ONLY the exact text output from do_writing as the final answer.
+Do not add any extra commentary or status text.
+""",
+    tools=[do_research, do_analysis, do_writing]
+)`;
+
+const runCode = `response = manager.invoke({
+    "messages": [
+        {"role": "user", "content": "Go into student files and write a study guide based on the contents."}
+    ]
+})
+
+print(response["messages"][-1].content)`;
+
+const searchToolCode = `from langchain.tools import tool
+
+@tool
+def search_web(query: str) -> str:
+    """Search the web for current information"""
+    # This would call a real API like Tavily or SerpAPI
+    return "Search results for: " + query`;
+
+const searchAgentCode = `research_agent = create_agent(
+    model="google_genai:gemini-2.5-flash",
+    tools=[search_web],
+    system_prompt="You are a research agent. ALWAYS use search_web for current info."
+)`;
+
+const localToolCode = `STUDENT_DATA_DIR = "student_data" # this is where the directory is
+
+
+@tool
+def read_student_files(query: str) -> str:
+    """
+    Reads all files in student_data/ and returns their contents.
+    The query is ignored for now (simple version).
+    """
+    if not os.path.exists(STUDENT_DATA_DIR):
+        return "student_data folder not found."
+
+    all_text = [] # this will hold the contents of all files
+    for fname in os.listdir(STUDENT_DATA_DIR): # loop through each file in the directory
+        path = os.path.join(STUDENT_DATA_DIR, fname)
+
+        if not os.path.isfile(path):
+            continue
+
+        try: # try to read the file, if there's an error we catch it and add it to the output
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                content = f.read()
+            all_text.append(f"\\n--- {fname} ---\\n{content}")
+        except Exception as e:
+            all_text.append(f"\\n--- {fname} ---\\nERROR: {e}")
+
+    return "\\n".join(all_text)`;
+
+const steps = [
+  {
+    title: 'Step 1: Create Specialized Subagents & Tools',
+    notes: [
+      'We are going to include a simple local folder reader that can read data inside a folder called "student_data". You can change this if you would like. You will have to create this folder and add files to it for the tool to work.',
+    ],
+    blocks: [
+      { file: 'tools.py', code: toolsCode },
+      {
+        note: 'These are very simple agents. They just call the LLM with a specific system prompt and tools. They could be made much more complex with memory, tool use, etc., but this is the basic structure.',
+        file: 'agents.py',
+        code: agentsCode,
+      },
+    ],
+  },
+  {
+    title: 'Step 2: Wrap as Tools',
+    notes: ['Now we wrap each agent as a tool that the manager can call. This keeps their contexts separate and allows the manager to control the flow.'],
+    blocks: [{ file: 'wrap_tools.py', code: wrapCode }],
+  },
+  {
+    title: 'Step 3: Create Manager Agent',
+    notes: ["Notice how the manager agent has the subagents in its tools. The system prompt is very important for the manager to understand what it's supposed to do."],
+    blocks: [{ file: 'manager.py', code: managerCode }],
+  },
+  {
+    title: 'Step 4: Run It',
+    notes: [],
+    blocks: [{ file: 'run.py', code: runCode }],
+  },
+];
+
+const overview = [
+  { time: '15 MINUTES', label: 'Lecture', text: 'When Multi-Agents Are Necessary' },
+  { time: '15 MINUTES', label: 'Concept', text: 'Subagents Deep Dive' },
+  { time: '25 MINUTES', label: 'Guided Coding', text: 'Research Pipeline' },
+  { time: '20+ MINUTES', label: 'Activity', text: 'Build Your Own System' },
+];
+
+const whyNotOne = [
+  ['Hallucinated sources', 'No separation between retrieval and writing'],
+  ['Weak reasoning', 'Mixing analysis + writing'],
+  ['Context overload', 'Too many responsibilities'],
+  ['No debugging', "You don't know which step failed"],
+];
 ---
 
 <Layout
   title="Agentic AI Course: Multi-Agent Systems | Case Study — Ian Blad"
-  description="Curriculum module developed for DS 295R Agent Engineering at BYU-Idaho. Multi-agent research pipeline architectures using LangChain and subagents."
+  description="A sample lesson Ian Blad wrote for DS 295R Agent Engineering at BYU-Idaho: multi-agent systems, subagents and a research pipeline built in LangChain."
 >
   <div class="py-16 sm:py-24 lg:py-32">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      
+
       <!-- BREADCRUMB -->
       <nav class="flex items-center gap-2 text-sm text-slate-500 mb-8">
         <a href={`${base}/projects`} class="hover:text-emerald-700 transition-colors">Case Studies</a>
         <span>/</span>
         <span class="text-slate-800 font-medium">Agentic AI Curriculum</span>
       </nav>
+
+      <!-- ABOUT THIS SAMPLE -->
+      <div class="rounded-3xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-teal-50/80 p-6 sm:p-8 backdrop-blur-xl shadow-sm mb-12 sm:mb-16">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-800 font-mono mb-2">About this sample</div>
+        <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+          Below is one of the lessons I wrote for <strong>DS 295R Agent Engineering</strong>, a new agentic AI course at BYU-Idaho.
+          I also helped develop the course's lessons on tools, MCPs and other agentic frameworks.
+          The lesson appears as students saw it, minus links to other course materials.
+        </p>
+      </div>
 
       <!-- TITLE HEADER -->
       <div class="max-w-4xl mb-16 sm:mb-20">
@@ -25,185 +264,311 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           BYU-Idaho DS 295R Agent Engineering
         </div>
         <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-950 font-sans leading-tight">
-          Multi-Agents: Subagents, Handoffs, and Research Pipelines
+          Multi-Agents: Subagents, Handoffs, and More
         </h1>
         <p class="mt-6 text-xl sm:text-2xl text-slate-600 font-normal leading-relaxed">
-          Unit 1, Lesson 8 — Hands-on architecture curriculum designed for collegiate AI engineering.
+          Unit 1, Lesson 8
         </p>
       </div>
 
-      <!-- OUTCOMES HERO CARD -->
-      <div class="rounded-3xl border border-white/70 bg-white/60 p-8 sm:p-12 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.04),inset_0_1px_1px_rgba(255,255,255,0.95)] mb-16 sm:mb-24">
-        <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">
-          Course Module Learning Outcomes
+      <!-- OUTCOMES / PREPARATION / DISCUSSION -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+        <div class={card}>
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Outcomes</div>
+          <h2 class="text-xl font-bold text-slate-950 mb-4">Multi-Agent Systems</h2>
+          <ul class="space-y-3 text-base text-slate-700">
+            {[
+              'Understand what multi-agent systems are and when they are necessary',
+              'Identify when a single agent fails and multi-agents succeed',
+              'Build a realistic multi-agent research pipeline',
+              'Create a multi-agent system using subagents in LangChain',
+            ].map((o) => (
+              <li class="flex items-start gap-3">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 mt-2.5 shrink-0"></span>
+                <span>{o}</span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-6">
-          Mastering Multi-Agent System Design
-        </h2>
-        <ul class="grid grid-cols-1 md:grid-cols-2 gap-4 text-base sm:text-lg text-slate-700">
-          <li class="flex items-start gap-3">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 mt-2.5 shrink-0"></span>
-            <span>Understand what multi-agent systems are and when they are strictly necessary.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 mt-2.5 shrink-0"></span>
-            <span>Identify architectural failure modes where a single agent collapses.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 mt-2.5 shrink-0"></span>
-            <span>Build a production-grade multi-agent research pipeline with role isolation.</span>
-          </li>
-          <li class="flex items-start gap-3">
-            <span class="h-2 w-2 rounded-full bg-emerald-500 mt-2.5 shrink-0"></span>
-            <span>Implement coordinated manager-subagent orchestration in Python and LangChain.</span>
-          </li>
-        </ul>
+        <div class={card}>
+          <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Before Class</div>
+          <h2 class="text-xl font-bold text-slate-950 mb-4">Preparation</h2>
+          <ul class="space-y-2 text-base text-slate-700 list-disc list-outside pl-5">
+            <li>Review single-agent + tools from previous lessons</li>
+            <li>
+              Think about:
+              <ul class="mt-2 space-y-1 list-[circle] list-outside pl-5">
+                <li>What happens when a task has multiple <em>distinct phases</em>?</li>
+                <li>What happens when you need <em>verification</em> or <em>parallel work</em>?</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <!-- LESSON OVERVIEW TIMELINE -->
+      <div class={`${card} mb-16 sm:mb-24`}>
+        <div class="text-xs font-extrabold uppercase tracking-widest text-emerald-700 font-mono mb-3">Start of Class</div>
+        <h2 class="text-xl font-bold text-slate-950 mb-4">Discussion</h2>
+        <ol class="space-y-2 text-base text-slate-700 list-decimal list-outside pl-5">
+          <li>Report on work accomplished</li>
+          <li>Key takeaways</li>
+          <li>Questions unaddressed</li>
+          <li>
+            Optional discussion questions
+            <ul class="mt-2 space-y-1 list-disc list-outside pl-5">
+              <li>When would a single agent <em>break</em> on a complex task?</li>
+              <li>What real-world jobs naturally split into multiple roles?</li>
+              <li>Why might separating roles improve reliability?</li>
+            </ul>
+          </li>
+          <li>Log partner's contribution</li>
+        </ol>
+      </div>
+
+      <!-- LESSON OVERVIEW -->
       <section class="mb-20 sm:mb-28">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-8">
-          Lesson Breakdown
-        </h2>
+        <h2 class={h2}>Lesson Overview</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="rounded-2xl border border-white/70 bg-white/55 p-6 backdrop-blur-xl shadow-sm">
-            <div class="text-xs font-mono font-bold text-emerald-700">15 MINUTES</div>
-            <div class="text-base font-bold text-slate-950 mt-1">Lecture</div>
-            <p class="text-sm text-slate-600 mt-2">When Multi-Agents Are Necessary vs Over-Engineering.</p>
+          {overview.map((o) => (
+            <div class="rounded-2xl border border-white/70 bg-white/55 p-6 backdrop-blur-xl shadow-sm">
+              <div class="text-xs font-mono font-bold text-emerald-700">{o.time}</div>
+              <div class="text-base font-bold text-slate-950 mt-1">{o.label}</div>
+              <p class="text-sm text-slate-600 mt-2">{o.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- THE PROBLEM -->
+      <section class="mb-20 sm:mb-28">
+        <h2 class={h2}>The Problem: When One Agent Fails</h2>
+        <p class={lead}>Let's look at a realistic task:</p>
+        <blockquote class="border-l-4 border-emerald-500 pl-5 text-lg italic text-slate-700 mb-8 max-w-3xl">
+          "Research AI trends in 2026, evaluate the most important ones, and write a professional report with sources."
+        </blockquote>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          <div class={card}>
+            <h3 class="text-lg font-bold text-slate-950">Try this as ONE agent</h3>
+            <p class="text-sm text-slate-600 mt-3">It must:</p>
+            <ul class="mt-2 space-y-1 text-sm text-slate-700 list-disc list-inside">
+              <li>Search</li>
+              <li>Evaluate sources</li>
+              <li>Decide importance</li>
+              <li>Write clearly</li>
+              <li>Cite correctly</li>
+            </ul>
+            <p class="text-sm text-slate-600 mt-4">👉 This usually results in:</p>
+            <ul class="mt-2 space-y-1 text-sm text-slate-700 list-disc list-inside">
+              <li>Weak sourcing</li>
+              <li>Hallucinated facts</li>
+              <li>Mixed reasoning + writing</li>
+              <li>No clear failure point</li>
+            </ul>
           </div>
-          <div class="rounded-2xl border border-white/70 bg-white/55 p-6 backdrop-blur-xl shadow-sm">
-            <div class="text-xs font-mono font-bold text-emerald-700">15 MINUTES</div>
-            <div class="text-base font-bold text-slate-950 mt-1">Concept Deep Dive</div>
-            <p class="text-sm text-slate-600 mt-2">Context window isolation & subagent boundaries.</p>
-          </div>
-          <div class="rounded-2xl border border-white/70 bg-white/55 p-6 backdrop-blur-xl shadow-sm">
-            <div class="text-xs font-mono font-bold text-emerald-700">25 MINUTES</div>
-            <div class="text-base font-bold text-slate-950 mt-1">Guided Coding</div>
-            <p class="text-sm text-slate-600 mt-2">Building the Python research pipeline architecture.</p>
-          </div>
-          <div class="rounded-2xl border border-white/70 bg-white/55 p-6 backdrop-blur-xl shadow-sm">
-            <div class="text-xs font-mono font-bold text-emerald-700">20+ MINUTES</div>
-            <div class="text-base font-bold text-slate-950 mt-1">Lab Activity</div>
-            <p class="text-sm text-slate-600 mt-2">Extending the pipeline with external tool integration.</p>
+
+          <div class="rounded-3xl border border-amber-200/80 bg-amber-50/80 p-8 backdrop-blur-xl shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 font-mono mb-2">⚠ Key Insight</div>
+            <p class="text-base text-slate-800 leading-relaxed">
+              A single agent must do <strong>everything in one context window</strong>.
+            </p>
+            <p class="text-sm text-slate-700 mt-4">This creates:</p>
+            <ul class="mt-2 space-y-1 text-sm text-slate-800 list-disc list-inside">
+              <li>Cognitive overload</li>
+              <li>Poor specialization</li>
+              <li>No separation of concerns</li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- THE PROBLEM: WHEN ONE AGENT FAILS -->
+      <!-- THE REAL USE CASE -->
       <section class="mb-20 sm:mb-28">
-        <div class="inline-flex items-center gap-2 rounded-full bg-red-50 border border-red-200/80 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-red-800 shadow-sm mb-4">
-          Core Bottleneck
-        </div>
-        <h2 class="text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-4">
-          The Problem: When One Agent Fails
-        </h2>
-        <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-3xl">
-          Consider a realistic production task: <em>"Research AI trends in 2026, evaluate the most important ones, and write a professional report with sources."</em>
+        <h2 class={h2}>The Real Use Case: Research Pipeline System</h2>
+        <p class={lead}>
+          This is where multi-agents shine. Real systems (like production research tools) use a structure like this:
         </p>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-          <div class="rounded-3xl border border-white/70 bg-white/55 p-8 backdrop-blur-2xl shadow-[0_8px_30px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.9)]">
-            <h3 class="text-lg font-bold text-red-600 font-sans">Single Agent Overload</h3>
-            <p class="text-sm text-slate-600 mt-3 leading-relaxed">
-              When forced to search, evaluate sources, decide relative importance, synthesize reasoning, and compose a final paper in a single prompt loop, a single agent breaks down with:
-            </p>
-            <ul class="mt-4 space-y-2 text-sm text-slate-700 list-disc list-inside">
-              <li>Weak and unverified sourcing</li>
-              <li>Hallucinated facts masquerading as citations</li>
-              <li>Muddled reasoning mixed into prose writing</li>
-              <li>No clear checkpoint for debugging failures</li>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+          <div class="rounded-3xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-teal-50/80 p-8 backdrop-blur-xl shadow-sm">
+            <ul class="space-y-3 text-base text-slate-800">
+              <li><strong>Planner Agent</strong> → breaks task into subtopics</li>
+              <li><strong>Research Agents</strong> → gather information (parallel)</li>
+              <li><strong>Analyst Agent</strong> → evaluates and compares findings</li>
+              <li><strong>Writer Agent</strong> → produces final report</li>
             </ul>
           </div>
+          <div class={card}>
+            <p class="text-base text-slate-700">This pattern is widely used because:</p>
+            <ul class="mt-3 space-y-2 text-base text-slate-700 list-disc list-inside">
+              <li>Tasks are <strong>naturally separable</strong></li>
+              <li>Work can be <strong>parallelized</strong></li>
+              <li>Each agent has <strong>focused context</strong></li>
+            </ul>
+            <p class="mt-4 text-sm text-slate-500">
+              Source:
+              <a href="https://www.anthropic.com/engineering/built-multi-agent-research-system" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:text-emerald-800 underline">
+                Anthropic, "How we built our multi-agent research system"
+              </a>
+            </p>
+          </div>
+        </div>
 
-          <div class="rounded-3xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-teal-50/80 p-8 backdrop-blur-xl shadow-sm flex flex-col justify-between">
+        <h3 class="text-2xl font-extrabold text-slate-950 tracking-tight mb-4">Why This CANNOT Be One Agent</h3>
+        <p class="text-base text-slate-600 mb-4">If you try to force this into one agent:</p>
+        <div class={`${card} !p-0 overflow-hidden`}>
+          <table class="w-full text-left text-sm sm:text-base">
+            <thead class="bg-white/60 text-slate-950">
+              <tr><th class="px-6 py-3 font-bold">Problem</th><th class="px-6 py-3 font-bold">Why it Happens</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/60 text-slate-700">
+              {whyNotOne.map(([p, w]) => (
+                <tr><td class="px-6 py-3 font-semibold text-slate-900">{p}</td><td class="px-6 py-3">{w}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- GUIDED CODING -->
+      <section class="mb-20 sm:mb-28">
+        <h2 class={h2}>Guided Coding: Real Multi-Agent System</h2>
+        <p class={lead}>We will build 👉 a <strong>Research Pipeline System</strong>:</p>
+        <ul class="mb-12 space-y-1 text-base text-slate-700 list-disc list-inside">
+          <li>Research Agent</li>
+          <li>Analyst Agent</li>
+          <li>Writer Agent</li>
+          <li>Manager Agent (controls everything)</li>
+        </ul>
+
+        <div class="space-y-14">
+          {steps.map((s) => (
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 font-mono mb-2">Key Engineering Insight</div>
-              <h3 class="text-lg font-bold text-slate-950 font-sans">The Multi-Agent Research Pipeline</h3>
-              <p class="text-sm text-slate-700 mt-3 leading-relaxed">
-                Production AI engineering separates concerns cleanly into specialized roles:
-              </p>
-              <ul class="mt-4 space-y-2 text-sm text-slate-800 font-medium list-disc list-inside">
-                <li><strong>Planner Agent:</strong> Breaks complex prompts into subtopics.</li>
-                <li><strong>Research Agent:</strong> Executes focused fact retrieval in parallel.</li>
-                <li><strong>Analyst Agent:</strong> Evaluates, cross-checks, and ranks findings.</li>
-                <li><strong>Writer Agent:</strong> Compiles final report with clean formatting.</li>
+              <h3 class="text-2xl font-extrabold text-slate-950 tracking-tight mb-3">{s.title}</h3>
+              {s.notes.map((n) => <p class="text-base text-slate-600 leading-relaxed mb-5 max-w-3xl">{n}</p>)}
+              <div class="space-y-6">
+                {s.blocks.map((b) => (
+                  <div>
+                    {b.note && <p class="text-base text-slate-600 leading-relaxed mb-5 max-w-3xl">{b.note}</p>}
+                    <div class={codeBox}>
+                      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800 text-xs text-slate-400">
+                        <span>{b.file}</span>
+                        <span>Python / LangChain</span>
+                      </div>
+                      <pre><code>{b.code}</code></pre>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- WHAT JUST HAPPENED -->
+      <section class="mb-20 sm:mb-28 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="rounded-3xl border border-sky-200/80 bg-sky-50/80 p-8 backdrop-blur-xl shadow-sm">
+          <h3 class="text-lg font-bold text-slate-950">What Just Happened?</h3>
+          <ul class="mt-4 space-y-2 text-base text-slate-700 list-disc list-inside">
+            <li>Each agent had one responsibility</li>
+            <li>Context stayed clean and focused</li>
+            <li>
+              The system became:
+              <ul class="mt-1 ml-6 space-y-1 list-[circle] list-inside">
+                <li>More reliable</li>
+                <li>More explainable</li>
+                <li>Easier to improve</li>
+              </ul>
+            </li>
+          </ul>
+          <p class="mt-4 text-base font-semibold text-slate-900">This is why multi-agents exist.</p>
+        </div>
+        <div class={card}>
+          <h3 class="text-lg font-bold text-slate-950">Why This Example Matters</h3>
+          <p class="mt-4 text-base text-slate-700">This pattern is used in:</p>
+          <ul class="mt-2 space-y-2 text-base text-slate-700 list-disc list-inside">
+            <li>Research assistants</li>
+            <li>Coding agents</li>
+            <li>Business intelligence systems</li>
+            <li>Market analysis tools</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="mb-20 sm:mb-28">
+        <h2 class={h2}>Activity: Make This Multi-Agent Better</h2>
+        <div class={`${card} mb-8`}>
+          <h3 class="text-lg font-bold text-slate-950">Your Task</h3>
+          <p class="mt-3 text-base text-slate-700 leading-relaxed">
+            This multi-agent currently only has 1 tool. It's mainly just a structure. Add tools to it and connect it to real data sources to make it useful.
+            (Hint: you can connect it to the Canvas MCP server you built in the last lesson, local files, or the web!)
+          </p>
+          <p class="mt-3 text-base text-slate-700 leading-relaxed">
+            Create a multi-agent system where a single agent would realistically fail.
+          </p>
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-emerald-700 font-mono">Good Ideas (Pick One)</h4>
+              <ul class="mt-2 space-y-1 text-base text-slate-700 list-disc list-inside">
+                <li>Code generator + debugger + tester</li>
+                <li>Resume analyzer + job matcher + cover letter writer</li>
+                <li>Data analyst + insight generator + presentation writer</li>
+                <li>Bug finder + fix generator + reviewer</li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold uppercase tracking-wider text-emerald-700 font-mono">Requirements</h4>
+              <ul class="mt-2 space-y-1 text-base text-slate-700 list-disc list-inside">
+                <li>At least 3 agents</li>
+                <li>Clear role separation</li>
+                <li>Manager controls flow</li>
               </ul>
             </div>
           </div>
         </div>
+
+        <div class="rounded-3xl border border-amber-200/80 bg-amber-50/80 p-8 backdrop-blur-xl shadow-sm mb-8">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800 font-mono mb-2">⚠ Big Tip for Searching: Add a Search Tool</div>
+          <p class="text-base text-slate-800 mb-5">
+            This tool would make your agent actually use the web and get real information instead of hallucinating.
+          </p>
+          <div class={codeBox}><pre><code>{searchToolCode}</code></pre></div>
+          <p class="text-base text-slate-800 my-5">Then make these changes to one of your subagents:</p>
+          <div class={codeBox}><pre><code>{searchAgentCode}</code></pre></div>
+        </div>
+
+        <details class={`${card} group`}>
+          <summary class="cursor-pointer text-base font-bold text-slate-950">
+            💡 Reminder of how to do a local data tool
+          </summary>
+          <div class={`${codeBox} mt-6`}><pre><code>{localToolCode}</code></pre></div>
+        </details>
       </section>
 
-      <!-- GUIDED CODING SNIPPET -->
+      <!-- KEY TAKEAWAYS -->
       <section class="mb-20 sm:mb-28">
-        <h2 class="text-3xl font-extrabold text-slate-950 font-sans tracking-tight mb-4">
-          Guided Implementation: Multi-Agent Research System
-        </h2>
-        <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-3xl">
-          Below is the canonical pipeline pattern taught in the DS 295R course, wrapping specialized agents as tools orchestrated by a top-level manager.
-        </p>
-
-        <div class="rounded-3xl border border-white/20 bg-slate-950 text-slate-100 p-6 sm:p-8 shadow-2xl overflow-x-auto font-mono text-xs sm:text-sm leading-relaxed">
-          <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800 text-xs text-slate-400">
-            <span>pipeline.py</span>
-            <span>Python 3.11 / LangChain</span>
-          </div>
-          <pre><code><span class="text-slate-500"># Step 1: Create Specialized Subagents</span>
-from langchain.agents import create_agent
-from langchain.tools import tool
-
-research_agent = create_agent(
-    model="google_genai:gemini-2.5-flash",
-    system_prompt="""You are a research agent. ONLY gather facts.
-- No opinions
-- No summaries
-- Return bullet points with verifiable citations.""",
-    tools=[search_web, read_local_files]
-)
-
-analysis_agent = create_agent(
-    model="google_genai:gemini-2.5-flash",
-    system_prompt="""You are an analyst.
-Take raw research and:
-- Identify key strategic insights
-- Compare conflicting findings
-- Rank importance by business impact."""
-)
-
-writer_agent = create_agent(
-    model="google_genai:gemini-2.5-flash",
-    system_prompt="""You are an executive writer.
-Synthesize analysis into a structured executive report."""
-)
-
-<span class="text-slate-500"># Step 2: Wrap Subagents as Tools for Manager Coordination</span>
-@tool
-def do_research(query: str) -> str:
-    """Gather raw information on a specific subtopic"""
-    result = research_agent.invoke(&#123;"messages": [&#123;"role": "user", "content": query&#125;]&#125;)
-    return result["messages"][-1].content
-
-@tool
-def do_analysis(data: str) -> str:
-    """Analyze research findings and extract insights"""
-    result = analysis_agent.invoke(&#123;"messages": [&#123;"role": "user", "content": data&#125;]&#125;)
-    return result["messages"][-1].content
-
-@tool
-def do_writing(data: str) -> str:
-    """Format analyzed insights into a finished report"""
-    result = writer_agent.invoke(&#123;"messages": [&#123;"role": "user", "content": data&#125;]&#125;)
-    return result["messages"][-1].content
-
-<span class="text-slate-500"># Step 3: Orchestrate with Manager Agent</span>
-manager = create_agent(
-    model="google_genai:gemini-2.5-flash",
-    system_prompt="""You are a manager coordinating an automated research pipeline.
-1. Call do_research with subtopic queries.
-2. Pass gathered findings to do_analysis.
-3. Pass analyzed insights to do_writing.
-Return ONLY the final report output.""",
-    tools=[do_research, do_analysis, do_writing]
-)</code></pre>
+        <div class="rounded-3xl border border-emerald-200/80 bg-gradient-to-r from-emerald-50/90 to-teal-50/80 p-8 sm:p-10 backdrop-blur-xl shadow-sm">
+          <h2 class="text-2xl font-extrabold text-slate-950 tracking-tight mb-5">Key Takeaways</h2>
+          <ul class="space-y-3 text-base text-slate-800 list-disc list-outside pl-5">
+            <li>Multi-agents are NOT for simple tasks</li>
+            <li>
+              They are for:
+              <ul class="mt-1 space-y-1 list-[circle] list-outside pl-5">
+                <li>Multi-step workflows</li>
+                <li>Specialized roles</li>
+                <li>Parallelizable work</li>
+              </ul>
+            </li>
+            <li>The best use case: 👉 Pipelines (research → analyze → write)</li>
+            <li>
+              Subagents work best when:
+              <ul class="mt-1 space-y-1 list-[circle] list-outside pl-5">
+                <li>Roles are clear</li>
+                <li>Context is isolated</li>
+                <li>Flow is structured</li>
+              </ul>
+            </li>
+          </ul>
         </div>
       </section>
 
