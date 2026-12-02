@@ -6,9 +6,11 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
-const DIST = join(ROOT, 'dist');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// VERIFY_DIST lets the checks run against a copy of dist/ (e.g. to mutation-test this script).
+const DIST = process.env.VERIFY_DIST ?? join(ROOT, 'dist');
 
 const FORBIDDEN = [
   'Principal', 'recent client', 'New Leaf Consulting', 'HR Analyst for', 'for a client',
@@ -84,11 +86,42 @@ export const toText = (html) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+// Page content lives in <main>; nav and footer are excluded so they cannot satisfy page checks.
+const mainOf = (html) => html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? '';
+
 export const page = (route) => {
   const f = routeFile(route);
   if (!existsSync(f)) return null;
-  const html = readFileSync(f, 'utf8');
-  return { html, text: toText(html) };
+  const full = readFileSync(f, 'utf8');
+  const html = mainOf(full);
+  return { full, html, text: toText(html) };
+};
+
+// Same selection as src/lib/research.ts loadTopics(): newest schema-1 topic first.
+const loadTopics = () => {
+  const dir = join(ROOT, 'src/data/research');
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((n) => n.endsWith('.json'))
+    .map((n) => {
+      try {
+        return JSON.parse(readFileSync(join(dir, n), 'utf8'));
+      } catch {
+        return null;
+      }
+    })
+    .filter((d) => d && d.schema_version === 1 && d.topic)
+    .sort((a, b) => String(b.stats_generated_at ?? '').localeCompare(String(a.stats_generated_at ?? '')));
+};
+
+// Every occurrence of `needle` in `text` must have `near` within `before` chars before / `after` chars after it.
+const proximity = (text, needle, near, before, after) => {
+  const out = [];
+  for (const m of text.matchAll(needle)) {
+    const win = text.slice(Math.max(0, m.index - before), m.index + m[0].length + after);
+    if (!win.includes(near)) out.push(text.slice(Math.max(0, m.index - 60), m.index + m[0].length + 60));
+  }
+  return out;
 };
 
 const needText = (route, strings) => {
@@ -130,7 +163,12 @@ const checks = [
       for (const f of htmlFiles()) {
         const html = readFileSync(f, 'utf8');
         for (const m of html.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
-          const target = decodeURIComponent(m[1].split('#')[0].split('?')[0]);
+          let target = m[1].split('#')[0].split('?')[0];
+          try {
+            target = decodeURIComponent(target);
+          } catch {
+            /* keep raw path if it is not valid percent-encoding */
+          }
           if (!target) continue;
           const p = join(DIST, target);
           const ok =
@@ -148,7 +186,7 @@ const checks = [
     run: () => {
       const p = page('/');
       if (!p) return ['/: page missing'];
-      const header = p.html.match(/<header[\s\S]*?<\/header>/i)?.[0] ?? '';
+      const header = p.full.match(/<header[\s\S]*?<\/header>/i)?.[0] ?? '';
       const labels = [...header.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)]
         .map((m) => toText(m[1]))
         .filter((t) => NAV.includes(t));
@@ -163,7 +201,7 @@ const checks = [
     run: () => {
       const out = [];
       const home = page('/');
-      const homeTitle = home?.html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '';
+      const homeTitle = home?.full.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? '';
       if (!decode(homeTitle).includes('Ian Blad')) out.push(`/: title "${homeTitle}" lacks "Ian Blad"`);
       for (const f of htmlFiles()) {
         const r = rel(f);
@@ -177,12 +215,7 @@ const checks = [
   {
     name: 'home',
     run: () => {
-      let statusNote = null;
-      try {
-        statusNote = JSON.parse(readFileSync(join(ROOT, 'src/data/research/topology.json'), 'utf8')).status_note ?? null;
-      } catch {
-        /* no research data: skip the status_note assertion */
-      }
+      const statusNote = loadTopics()[0]?.status_note ?? null;
       const text = [
         'I/O Psychology · HR Analytics · AI Workflows', 'Living Meta-Analyses', 'HR Analyst Intern',
         'New Leaf Analytics', 'Updated ',
@@ -207,6 +240,44 @@ const checks = [
       ...needText('/resume', [...RESUME_LINES, 'newleaf-analytics.com']),
       ...needHtml('/resume', ['href="/Ian_Blad_Resume.pdf"']),
     ],
+  },
+  {
+    name: 'hydromax-intern',
+    run: () =>
+      REQUIRED_PAGES.flatMap((r) => {
+        const p = page(r);
+        if (!p) return [];
+        return proximity(p.text, /HydroMax/g, 'Intern', 40, 0).map((ctx) => `${r}: HydroMax without "Intern": …${ctx}…`);
+      }),
+  },
+  {
+    name: 'hours-claims',
+    run: () =>
+      REQUIRED_PAGES.flatMap((r) => {
+        const p = page(r);
+        if (!p) return [];
+        return proximity(p.text, /hundreds of (management )?hours|few hundred hours|hours saved|hours in management time/gi, 'HydroMax', 400, 400)
+          .map((ctx) => `${r}: hours-saved claim not credited to HydroMax: …${ctx}…`);
+      }),
+  },
+  {
+    name: 'og-site-name',
+    run: () =>
+      htmlFiles()
+        .filter((f) => !/<meta property="og:site_name" content="Ian Blad"/.test(readFileSync(f, 'utf8')))
+        .map((f) => `${rel(f)}: og:site_name is not "Ian Blad"`),
+  },
+  {
+    name: 'home-skills-order',
+    run: () => {
+      const p = page('/');
+      if (!p) return ['/: page missing'];
+      const big = p.text.lastIndexOf('Google BigQuery');
+      const others = ['Claude Code', 'Power BI', 'Excel', 'GitHub', 'Microsoft 365'].map((s) => [s, p.text.lastIndexOf(s)]);
+      return big < 0
+        ? ['/: "Google BigQuery" missing from skills']
+        : others.filter(([, i]) => i > big).map(([s]) => `/: skill "${s}" listed after Google BigQuery`);
+    },
   },
   {
     name: 'resume-pdf',
